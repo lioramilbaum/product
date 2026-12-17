@@ -81,6 +81,13 @@ require_ocm() {
   fi
 }
 
+# abs_path FILE: the absolute path of FILE. OCM reads a key path from the folder of its config, so a key is named absolutely.
+abs_path() {
+  local d
+  d="$(cd "$(dirname "$1")" 2>/dev/null && pwd)" || { printf '%s\n' "$1"; return; }
+  printf '%s/%s\n' "$d" "$(basename "$1")"
+}
+
 sha256() {
   if command -v shasum >/dev/null 2>&1; then
     shasum -a 256 "$1" | awk '{print $1}'

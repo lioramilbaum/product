@@ -63,9 +63,9 @@ Each derived file is checked for those exact lines before it is applied. Then th
 | missing artifact | the application's `hello-world-rgd` blob is deleted | step 5 | the application in the package does not verify (the log names the `hello-world-rgd` blob that cannot be read) |
 | external reference | the image access points at `ghcr.io` | step 4 | resources are not local blobs, before any download |
 
-The re-signed case is made in the package job, with the throwaway key. Only its output is uploaded, so the key is never an artifact.
+Every tampered case is signed again with its own throwaway key, made in the package job and removed when `test/tamper.sh` exits. Only the public key and the signed digest are kept, beside the package, as that case's release record. The release key never signs a tampered package, and the private key is never an artifact.
 
-`make day1-negative` needs packages made by `make package` first. Its tampered packages are written under `build/day1-negative/<case>/package`. Each one has a `package.sha256` over its artifact index. `isolated.sh` reuses a tampered package only when that hash matches, and regenerates it otherwise.
+`make day1-negative` needs packages made by `make package` first. Its tampered packages are written under `build/day1-negative/<case>/package`. Each one has a `package.sha256` over its artifact index, its own `PRODUCT_DIGEST` and its own `product-public-key.pem`. `isolated.sh` reuses a tampered package only when that hash matches and its release record is there, and regenerates it otherwise, with no signing key.
 
 ## Wrong key: the in-cluster check is active
 

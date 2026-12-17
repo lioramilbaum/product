@@ -211,18 +211,22 @@ test_t4_wrong_key_and_changed_descriptor_fail() {
   openssl pkey -in "$other/private.pem" -pubout -out "$other/public.pem" 2>/dev/null
   _check "$GOLDEN_DIR/package" "$other/public.pem" "$1/check-wrong-key"
   expect_failure "step 2 failed" "does not verify with PRODUCT_KEY" || return 1
-  bash "$ROOT/test/tamper.sh" reference "$GOLDEN_DIR/package" "$1/tampered" >/dev/null
-  _check "$1/tampered" "$GOLDEN_DIR/keys/public.pem" "$1/check-tampered"
-  expect_failure "step 2 failed" "digest mismatch" || return 1
+  # A tampered Product is signed with its own throwaway key: the gate passes that key's signature and refuses the pinned
+  # reference at step 5, and the Product key refuses the same package at step 2
+  bash "$ROOT/test/tamper.sh" reference-resigned "$GOLDEN_DIR/package" "$1/tampered" >/dev/null
+  _check "$1/tampered" "$1/product-public-key.pem" "$1/check-tampered"
+  expect_failure "step 5 failed" "the pinned release is" || return 1
+  _check "$1/tampered" "$GOLDEN_DIR/keys/public.pem" "$1/check-tampered-golden"
+  expect_failure "step 2 failed" "does not verify with PRODUCT_KEY" || return 1
 }
-run_test "T4 wrong key and a changed Product descriptor fail the signature step" test_t4_wrong_key_and_changed_descriptor_fail
+run_test "T4 wrong key refuses at step 2; a tampered Product is refused at step 5 under its own key and at step 2 under the Product key" test_t4_wrong_key_and_changed_descriptor_fail
 
 test_t5_altered_application_passes_verify_and_fails_gate() {
   _golden
   bash "$ROOT/test/tamper.sh" application "$GOLDEN_DIR/package" "$1/app" >/dev/null
-  _verify "$1/app" "$GOLDEN_DIR/keys/public.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
+  _verify "$1/app" "$1/product-public-key.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
   expect_pass || return 1
-  _check "$1/app" "$GOLDEN_DIR/keys/public.pem" "$1/check-app"
+  _check "$1/app" "$1/product-public-key.pem" "$1/check-app"
   expect_failure "step 5 failed" "the application in the package does not verify" "does not match pinned digest" || return 1
   _empty_config "$1/empty.ocmconfig"
   capture "$OCM" --config "$1/empty.ocmconfig" transfer cv "ctf::$1/app/ctf//$PRODUCT_COMPONENT:$PRODUCT_VERSION" \
@@ -236,9 +240,9 @@ test_t6_deleted_blob_passes_verify_and_fails_gate() {
   local rgd
   rgd="$(jq -r '.component.resources[] | select(.name == "hello-world-rgd") | .access.localReference' "$GOLDEN_DIR/check/application.json")"
   bash "$ROOT/test/tamper.sh" missing "$GOLDEN_DIR/package" "$1/missing" >/dev/null
-  _verify "$1/missing" "$GOLDEN_DIR/keys/public.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
+  _verify "$1/missing" "$1/product-public-key.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
   expect_pass || return 1
-  _check "$1/missing" "$GOLDEN_DIR/keys/public.pem" "$1/check-missing"
+  _check "$1/missing" "$1/product-public-key.pem" "$1/check-missing"
   expect_failure "step 5 failed" "the application in the package does not verify" "${rgd#sha256:}" || return 1
 }
 run_test "T6 deleted blob: Product verify passes, gate fails at step 5 on the named blob" test_t6_deleted_blob_passes_verify_and_fails_gate
@@ -253,7 +257,7 @@ test_t7_external_access_fails_step4_before_download() {
   local log="$1/ocm.log" wrap="$1/ocm-logged"
   printf '#!/usr/bin/env bash\necho "$*" >> %q\nexec ocm "$@"\n' "$log" > "$wrap"
   chmod +x "$wrap"
-  capture env OCM="$wrap" PACKAGE_DIR="$1/external" PRODUCT_KEY="$GOLDEN_DIR/keys/public.pem" CHECK_OUT="$1/check-external" \
+  capture env OCM="$wrap" PACKAGE_DIR="$1/external" PRODUCT_KEY="$1/product-public-key.pem" CHECK_OUT="$1/check-external" \
     bash "$ROOT/scripts/check-package.sh"
   expect_failure "step 4 failed" "resources are not local blobs" "hello-world-image ociArtifact/v1" || return 1
   assert_contains "$CAPTURE_OUT" "step 2 ok" "signatures checked before the access" || return 1
@@ -313,7 +317,7 @@ run_test "T9 unresolvable contract dependency fails build" test_t9_unresolvable_
 test_t10_no_reference_to_application_checkout() {
   # Only fixture.sh, and the fixture steps of the e2e workflow (lines naming fixture), may refer to an application checkout
   local hits
-  hits="$(grep -rnE 'vendor/|APP_DIR|submodule|gitmodules|recurse-submodules|application/scripts|application/\.devcontainer|release\.sh|keys\.sh|bootstrap-bundle|scripts/build\.sh|make build\b|bash [^ ]*build\.sh|fixture/source|sourcectl|targetctl|controller\.sh|publish\.sh|application\.git' \
+  hits="$(grep -rnE 'vendor/|APP_DIR|submodule|gitmodules|recurse-submodules|application/scripts|application/\.devcontainer|release\.sh verify|keys\.sh|bootstrap-bundle|scripts/build\.sh|make build\b|bash [^ ]*build\.sh|fixture/source|sourcectl|targetctl|controller\.sh|publish\.sh|application\.git' \
     "$ROOT/scripts" "$ROOT/Makefile" "$ROOT/.github" "$ROOT/.devcontainer" "$ROOT/tools" "$ROOT/test/tamper.sh" \
     | grep -v '^[^:]*/scripts/fixture\.sh:' | grep -v '^[^:]*/e2e\.yaml:.*fixture' || true)"
   assert_eq "$hits" "" "no reference to an application source checkout or its scripts, except fixture.sh and the e2e fixture steps" || return 1
@@ -476,9 +480,9 @@ test_closed_world_unsigned_label_digest_fails_step7() {
   local stray
   stray="$(_stray_digest)"
   bash "$ROOT/test/tamper.sh" label-digest "$GOLDEN_DIR/package" "$1/label" >/dev/null
-  _verify "$1/label" "$GOLDEN_DIR/keys/public.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
+  _verify "$1/label" "$1/product-public-key.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
   expect_pass || return 1
-  _check "$1/label" "$GOLDEN_DIR/keys/public.pem" "$1/check-label"
+  _check "$1/label" "$1/product-public-key.pem" "$1/check-label"
   expect_failure "step 7 failed" "unreferenced blobs: $stray" || return 1
 }
 run_test "H unsigned label whose value names a stray blob fails step 7 as unreferenced" test_closed_world_unsigned_label_digest_fails_step7
@@ -522,9 +526,9 @@ run_test "a JSON blob with two documents fails step 4" test_json_blob_with_two_d
 test_closed_world_extra_layer_in_unsigned_manifest_fails_step4() {
   _golden
   bash "$ROOT/test/tamper.sh" layer "$GOLDEN_DIR/package" "$1/layer" >/dev/null
-  _verify "$1/layer" "$GOLDEN_DIR/keys/public.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
+  _verify "$1/layer" "$1/product-public-key.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
   expect_pass || return 1
-  _check "$1/layer" "$GOLDEN_DIR/keys/public.pem" "$1/check-layer"
+  _check "$1/layer" "$1/product-public-key.pem" "$1/check-layer"
   expect_failure "step 4 failed" "has layers its descriptor and resources do not name" "unexpected: $(_stray_digest)" || return 1
 }
 run_test "extra layer in an unsigned component manifest fails step 4" test_closed_world_extra_layer_in_unsigned_manifest_fails_step4
@@ -532,9 +536,9 @@ run_test "extra layer in an unsigned component manifest fails step 4" test_close
 test_closed_world_extra_key_in_unsigned_config_fails_step4() {
   _golden
   bash "$ROOT/test/tamper.sh" config "$GOLDEN_DIR/package" "$1/config" >/dev/null
-  _verify "$1/config" "$GOLDEN_DIR/keys/public.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
+  _verify "$1/config" "$1/product-public-key.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
   expect_pass || return 1
-  _check "$1/config" "$GOLDEN_DIR/keys/public.pem" "$1/check-config"
+  _check "$1/config" "$1/product-public-key.pem" "$1/check-config"
   expect_failure "step 4 failed" "component config holds content its descriptor does not name" || return 1
 }
 run_test "extra key in an unsigned component config fails step 4" test_closed_world_extra_key_in_unsigned_config_fails_step4
@@ -544,7 +548,7 @@ test_access_refuses_global_access_key() {
   bash "$ROOT/test/tamper.sh" global-access "$GOLDEN_DIR/package" "$1/global" >/dev/null
   _verify "$1/global" "$APPLICATION_KEY" "github.com/lioramilbaum/application:$APPLICATION_VERSION"
   expect_pass || return 1
-  _check "$1/global" "$GOLDEN_DIR/keys/public.pem" "$1/check-global"
+  _check "$1/global" "$1/product-public-key.pem" "$1/check-global"
   expect_failure "step 4 failed" "unexpected access keys [globalAccess]" || return 1
 }
 run_test "LocalBlob access with globalAccess fails step 4 on its keys" test_access_refuses_global_access_key
@@ -554,9 +558,9 @@ test_application_sources_and_repository_contexts_are_written_form() {
   local mode
   for mode in source-access repository-context; do
     bash "$ROOT/test/tamper.sh" "$mode" "$GOLDEN_DIR/package" "$1/$mode" >/dev/null
-    _verify "$1/$mode" "$GOLDEN_DIR/keys/public.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
+    _verify "$1/$mode" "$1/product-public-key.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
     expect_pass || return 1
-    _check "$1/$mode" "$GOLDEN_DIR/keys/public.pem" "$1/check-$mode"
+    _check "$1/$mode" "$1/product-public-key.pem" "$1/check-$mode"
     expect_failure "step 4 failed" "the application's sources and repositoryContexts are not the ones OCM writes" || return 1
   done
 }
@@ -695,13 +699,15 @@ test_workflows_pin_actions_and_minimal_permissions() {
   local f uses
   for f in "$ROOT"/.github/workflows/*.y*ml; do
     while IFS= read -r uses; do
+      # a reusable workflow of this repository is pinned by the commit that runs it, not by a SHA
+      [[ "$uses" == ./* ]] && continue
       [[ "$uses" =~ @[0-9a-f]{40}([[:space:]]|$) ]] || { echo "  not pinned by SHA in $f: $uses" >&2; return 1; }
-    done < <(grep -E '^\s*-?\s*uses:' "$f" | sed -E 's/^\s*-?\s*uses:\s*//')
+    done < <(grep -E '^[[:space:]]*-?[[:space:]]*uses:' "$f" | sed -E 's/^[[:space:]]*-?[[:space:]]*uses:[[:space:]]*//')
     grep -qE '^permissions:' "$f" || { echo "  no top-level permissions in $f" >&2; return 1; }
-    ! grep -qE 'pull_request_target|secrets\.' "$f" || { echo "  $f uses secrets or pull_request_target" >&2; return 1; }
+    ! grep -q 'pull_request_target' "$f" || { echo "  $f uses pull_request_target" >&2; return 1; }
   done
 }
-run_test "workflows pin actions by SHA, set permissions and use no secrets" test_workflows_pin_actions_and_minimal_permissions
+run_test "workflows pin actions by SHA, set top-level permissions and never use pull_request_target" test_workflows_pin_actions_and_minimal_permissions
 
 
 # _good_state CONTRACT OUT: a state that observes every fact the contract declares, as the live platform would report it
@@ -1439,18 +1445,20 @@ run_test "import: the registry Product's signed digest must equal the release di
 
 # _neg_setup DIR: the fixture target, the release record and the package that the negative run reads, a docker stand-in that
 # answers each day1 step from canned text (REFUSAL_DIR/<case>; the control passes), and tampered packages whose recorded
-# digests match, so that none is cut again
+# digests match, so that none is cut again. Each tampered case has its own release record (PRODUCT_DIGEST and key).
 _neg_setup() {
   local d="$1" m src tam
   mkdir -p "$d/bin" "$d/fixture/cluster" "$d/release" "$d/package/ctf" "$d/refusal"
   printf 'x\n' > "$d/fixture/cluster/kubeconfig.internal"
   printf '127.0.0.1:5000\n' > "$d/fixture/cluster/registry"
   printf '%s\n' "$DAY1_PRODUCT_DIGEST" > "$d/release/PRODUCT_DIGEST"
+  printf '1.0.0\n' > "$d/release/PRODUCT_VERSION"
   printf '{"source":"index"}\n' > "$d/package/ctf/artifact-index.json"
   cat > "$d/bin/docker" <<'EOF'
 #!/usr/bin/env bash
 [[ "$1" == run ]] || exit 0
 args="$*"
+printf '%s\n' "$args" >> "$REFUSAL_DIR/calls"
 mode="$(printf '%s' "$args" | grep -o 'negative/[a-z-]*:/work/evidence' | sed 's#^negative/##; s#:/work/evidence$##')"
 if [[ "$mode" == control ]]; then echo "check-package: gate passed"; exit 0; fi
 if [[ "$args" == *" assert-clean"* ]]; then echo "target clean"; exit "${CLEAN_RC:-0}"; fi
@@ -1468,6 +1476,8 @@ EOF
     printf '{"tampered":"%s"}\n' "$m" > "$d/day1-negative/$m/package/ctf/artifact-index.json"
     tam="$(sha256 "$d/day1-negative/$m/package/ctf/artifact-index.json")"
     printf 'source %s\ntampered %s\n' "$src" "$tam" > "$d/day1-negative/$m/package.sha256"
+    printf '%s\n' "$DAY1_PRODUCT_DIGEST" > "$d/day1-negative/$m/PRODUCT_DIGEST"
+    printf 'key %s\n' "$m" > "$d/day1-negative/$m/product-public-key.pem"
   done
 }
 
@@ -1493,10 +1503,11 @@ test_negative_names_each_refusal_and_its_step() {
   # the target must be clean after each refusal
   capture env PATH="$1/bin:$PATH" BUILD_DIR="$1" REFUSAL_DIR="$1/refusal" CLEAN_RC=1 bash "$ROOT/scripts/isolated.sh" negative
   expect_failure "the target is not clean after the refusal" || return 1
-  # a tampered package that no longer matches its recorded digests is cut again, which needs the signing key
+  # a tampered package that no longer matches its recorded digests is cut again, with no signing key (tamper.sh has its own)
   printf 'changed\n' >> "$1/day1-negative/external/package/ctf/artifact-index.json"
   _neg_run "$1"
-  expect_failure "no tampered package, and no signing key to make one" || return 1
+  expect_failure "external: the tampered package was cut from another package or does not match: making it again" \
+    "tamper.sh external failed" || return 1
 }
 run_test "isolated negative: each case is refused at its step with its reason, the target stays clean, and a stale package is not reused" test_negative_names_each_refusal_and_its_step
 
@@ -1510,6 +1521,20 @@ _record_setup() {
   printf '%s\n' "127.0.0.1:5000 172.20.0.5 - - \"GET /v2/ocm/hello/manifests/sha256:$DAY1_APP_DIGEST HTTP/1.1\" 200 1234 \"\" \"containerd/2.0.4\"" \
     > "$evid/fixture-record/registry.log"
 }
+
+test_negative_checks_each_case_with_its_own_record() {
+  _neg_setup "$1"
+  _neg_run "$1"
+  expect_pass || return 1
+  local m
+  for m in signature reference-resigned missing external; do
+    grep -qF "$1/day1-negative/$m/release:/work/release" "$1/refusal/calls" \
+      || { echo "  $m was not checked with its own release record" >&2; return 1; }
+    # the record holds that case's key, not the release's (the stand-in key of each case names it)
+    assert_eq "$(cat "$1/day1-negative/$m/release/product-public-key.pem")" "key $m" "the key of the $m record" || return 1
+  done
+}
+run_test "isolated negative: each tampered case is checked with its own release record (its key and digest)" test_negative_checks_each_case_with_its_own_record
 
 test_check_run_record_needs_the_node_pull_and_no_docker_pull_or_secret() {
   _record_setup "$1"
@@ -1537,6 +1562,514 @@ test_check_run_record_needs_the_node_pull_and_no_docker_pull_or_secret() {
   expect_failure "the evidence of the run is not clean" || return 1
 }
 run_test "isolated check-run-record: the node pull by digest passes; an import write, another digest, a Docker pull or a key in the evidence fail" test_check_run_record_needs_the_node_pull_and_no_docker_pull_or_secret
+
+# _key_pair DIR: a 3072-bit RSA pair for the release tests, DIR/private.pem and DIR/public.pem. Never printed.
+_key_pair() {
+  mkdir -p "$1"
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$1/private.pem" 2>/dev/null
+  openssl pkey -in "$1/private.pem" -pubout -out "$1/public.pem" 2>/dev/null
+}
+
+# _release_golden: a 1.0.0 Product built, signed and packaged as a release is, with a test key that stands for the release
+# key. It is GOLDEN_DIR/release-test, and the tests read it in place.
+_release_golden() {
+  _golden
+  local d="$GOLDEN_DIR/release-test" step
+  [[ -f "$d/package/ctf/artifact-index.json" ]] && return 0
+  rm -rf "$d"
+  mkdir -p "$d"
+  _key_pair "$d/keys"
+  cp -R "$GOLDEN_DIR/application-ctf" "$d/application-ctf"
+  for step in build sign package; do
+    env BUILD_DIR="$d" PRODUCT_VERSION=1.0.0 SIGNING_KEY="$d/keys/private.pem" PRODUCT_VERIFY_KEY="$d/keys/public.pem" \
+      bash "$ROOT/scripts/product.sh" "$step" > "$d/$step.log" 2>&1 \
+      || { cat "$d/$step.log" >&2; echo "release build failed at $step" >&2; return 1; }
+  done
+}
+
+# _evidence DIR: a small evidence folder for assemble
+_evidence() {
+  mkdir -p "$1/run"
+  echo '{"run":1}' > "$1/run/a.json"
+  _release_golden
+  jq -n --arg d "$(tr -d '[:space:]' < "$GOLDEN_DIR/release-test/release/PRODUCT_DIGEST")" \
+    '{signed: {productComponent: {signedDigest: $d}}}' > "$1/run/trace.json"
+}
+
+# _assemble OUT EVIDENCE [ENV...]: release.sh assemble with the release test's package, record and key
+_assemble() {
+  local out="$1" ev="$2" d="$GOLDEN_DIR/release-test"
+  shift 2
+  capture env PACKAGE_DIR="$d/package" RELEASE_DIR="$d/release" PRODUCT_RELEASE_KEY="$d/keys/public.pem" \
+    EVIDENCE_DIR="$ev" "$@" bash "$ROOT/scripts/release.sh" assemble "$out"
+}
+
+test_assemble_writes_the_five_assets() {
+  _release_golden
+  local d="$GOLDEN_DIR/release-test" out="$1/out" h f tar_names want
+  _evidence "$1/evidence"
+  _assemble "$out" "$1/evidence"
+  expect_pass || return 1
+  # sorted in the C locale, where the upper-case SHA256SUMS comes first
+  want="SHA256SUMS
+product-1.0.0-day1.tar
+product-1.0.0-evidence.tar
+product-release-key.pem
+release.json"
+  assert_eq "$(find "$out" -mindepth 1 -maxdepth 1 -exec basename {} \; | LC_ALL=C sort)" "$want" "the assets" || return 1
+  # the package is a tar of ctf/ alone, and it holds the index
+  tar_names="$(tar -tf "$out/product-1.0.0-day1.tar")"
+  assert_eq "$(grep -cv '^ctf/' <<< "$tar_names" || true)" "0" "entries outside ctf/" || return 1
+  grep -qx 'ctf/artifact-index.json' <<< "$tar_names" || { echo "  the tar holds no index" >&2; return 1; }
+  # SHA256SUMS covers each other asset, and each checksum matches the file
+  while read -r h f; do
+    [[ "$(sha256 "$out/$f")" == "$h" ]] || { echo "  checksum of $f does not match SHA256SUMS" >&2; return 1; }
+  done < "$out/SHA256SUMS"
+  assert_eq "$(awk '{print $2}' "$out/SHA256SUMS" | LC_ALL=C sort | tr '\n' ' ')" \
+    "product-1.0.0-day1.tar product-1.0.0-evidence.tar product-release-key.pem release.json " "SHA256SUMS names" || return 1
+  # the same inputs give the same bytes
+  _assemble "$1/out2" "$1/evidence"
+  expect_pass || return 1
+  cmp -s "$out/product-1.0.0-day1.tar" "$1/out2/product-1.0.0-day1.tar" || { echo "  the package tar is not reproducible" >&2; return 1; }
+  cmp -s "$out/product-1.0.0-evidence.tar" "$1/out2/product-1.0.0-evidence.tar" || { echo "  the evidence tar is not reproducible" >&2; return 1; }
+  cmp -s "$out/product-release-key.pem" "$d/keys/public.pem" || { echo "  the key asset is not the committed key" >&2; return 1; }
+  # the tar does not depend on file times: a copy whose index is touched gives the same bytes
+  cp -R "$d/package" "$1/touched"
+  touch -t 201001010000 "$1/touched/ctf/artifact-index.json"
+  capture env PACKAGE_DIR="$1/touched" RELEASE_DIR="$d/release" PRODUCT_RELEASE_KEY="$d/keys/public.pem" EVIDENCE_DIR="$1/evidence" \
+    bash "$ROOT/scripts/release.sh" assemble "$1/out3"
+  expect_pass || return 1
+  cmp -s "$out/product-1.0.0-day1.tar" "$1/out3/product-1.0.0-day1.tar" || { echo "  the tar depends on the file times" >&2; return 1; }
+}
+run_test "assemble writes the five assets, a tar of ctf/ alone, checksums that match, and the same bytes twice" test_assemble_writes_the_five_assets
+
+test_release_json_values_come_from_the_package_and_record() {
+  _release_golden
+  local out="$1/out" d="$GOLDEN_DIR/release-test" want_key
+  _evidence "$1/evidence"
+  _assemble "$out" "$1/evidence"
+  expect_pass || return 1
+  want_key="$(openssl pkey -pubin -in "$d/keys/public.pem" -outform DER 2>/dev/null | openssl dgst -sha256 | awk '{print $NF}')"
+  assert_eq "$(jq -r .component "$out/release.json")" "$PRODUCT_COMPONENT" "component" || return 1
+  assert_eq "$(jq -r .version "$out/release.json")" "1.0.0" "version" || return 1
+  assert_eq "$(jq -r .signedDigest.value "$out/release.json")" "$(cat "$d/release/PRODUCT_DIGEST")" "signed digest" || return 1
+  assert_eq "$(jq -r .signedDigest.normalisationAlgorithm "$out/release.json")" "jsonNormalisation/v4alpha3" "normalisation" || return 1
+  assert_eq "$(jq -r .sourceCommit "$out/release.json")" "$(git -C "$ROOT" rev-parse HEAD)" "source commit" || return 1
+  assert_eq "$(jq -r .publicKeySHA256 "$out/release.json")" "$want_key" "public key DER SHA-256" || return 1
+  assert_eq "$(jq -r .application.name "$out/release.json")" "$APPLICATION_COMPONENT" "application name" || return 1
+  assert_eq "$(jq -r .application.version "$out/release.json")" "$APPLICATION_VERSION" "application version" || return 1
+  assert_eq "$(jq -r .application.digest "$out/release.json")" "$APPLICATION_DIGEST" "application digest" || return 1
+}
+run_test "release.json holds the component, version, signed digest, source commit, key hash and application reference" test_release_json_values_come_from_the_package_and_record
+
+test_assemble_refuses_a_bad_record_package_or_version() {
+  _release_golden
+  local d="$GOLDEN_DIR/release-test" rec="$1/rec" other="$1/other"
+  _evidence "$1/evidence"
+  # a record signed with another key than the committed one
+  _key_pair "$other"
+  mkdir -p "$rec"
+  cp "$d/release"/* "$rec/"
+  cp "$other/public.pem" "$rec/product-public-key.pem"
+  capture env PACKAGE_DIR="$d/package" RELEASE_DIR="$rec" PRODUCT_RELEASE_KEY="$d/keys/public.pem" EVIDENCE_DIR="$1/evidence" \
+    bash "$ROOT/scripts/release.sh" assemble "$1/o1"
+  expect_failure "the release record's public key is not trust/product-release-key.pem" || return 1
+  # a record with another digest: the package fails the gate with that digest
+  cp "$d/release"/* "$rec/"
+  printf '%s\n' "$ZEROS" > "$rec/PRODUCT_DIGEST"
+  # the evidence names that same digest, so the trace check passes and the gate is the one that refuses
+  jq -n --arg z "$ZEROS" '{signed: {productComponent: {signedDigest: $z}}}' > "$1/evidence/run/trace.json"
+  capture env PACKAGE_DIR="$d/package" RELEASE_DIR="$rec" PRODUCT_RELEASE_KEY="$d/keys/public.pem" EVIDENCE_DIR="$1/evidence" \
+    bash "$ROOT/scripts/release.sh" assemble "$1/o2"
+  expect_failure "does not pass check-package.sh" "step 2 failed: the signed digest is not PRODUCT_DIGEST" || return 1
+  _evidence "$1/evidence"
+  # a changed package: a stray blob is refused at step 1
+  cp -R "$d/package" "$1/changed"
+  printf 'stray' > "$1/changed/ctf/blobs/stray.bin"
+  capture env PACKAGE_DIR="$1/changed" RELEASE_DIR="$d/release" PRODUCT_RELEASE_KEY="$d/keys/public.pem" EVIDENCE_DIR="$1/evidence" \
+    bash "$ROOT/scripts/release.sh" assemble "$1/o3"
+  expect_failure "does not pass check-package.sh" "step 1 failed" || return 1
+  # a development version is never a release
+  _copy_product "$1/prod"
+  printf '1.0.0-dev\n' > "$1/prod/VERSION"
+  capture env PRODUCT_DIR="$1/prod" PACKAGE_DIR="$d/package" RELEASE_DIR="$d/release" PRODUCT_RELEASE_KEY="$d/keys/public.pem" \
+    EVIDENCE_DIR="$1/evidence" bash "$ROOT/scripts/release.sh" assemble "$1/o4"
+  expect_failure "product/VERSION must be X.Y.Z for a release, found: 1.0.0-dev" || return 1
+  # the output folder must be empty or new
+  mkdir -p "$1/o5"
+  touch "$1/o5/keep"
+  capture env PACKAGE_DIR="$d/package" RELEASE_DIR="$d/release" PRODUCT_RELEASE_KEY="$d/keys/public.pem" EVIDENCE_DIR="$1/evidence" \
+    bash "$ROOT/scripts/release.sh" assemble "$1/o5"
+  expect_failure "OUT must be empty or new" || return 1
+  [[ -f "$1/o5/keep" ]] || { echo "  the output folder was changed" >&2; return 1; }
+}
+run_test "assemble refuses a record with another key, another digest, a changed package, a -dev version or a used output folder" test_assemble_refuses_a_bad_record_package_or_version
+
+test_assemble_refuses_evidence_that_names_another_digest() {
+  _release_golden
+  local ev="$1/evidence"
+  _evidence "$ev"
+  jq -n --arg z "$ZEROS" '{signed: {productComponent: {signedDigest: $z}}}' > "$ev/run/trace.json"
+  _assemble "$1/o1" "$ev"
+  expect_failure "does not name the signed Product digest of this release" || return 1
+  rm -f "$ev/run/trace.json"
+  _assemble "$1/o2" "$ev"
+  expect_failure "does not name the signed Product digest of this release" || return 1
+}
+run_test "assemble refuses evidence whose run/trace.json names another signed digest, or has none" test_assemble_refuses_evidence_that_names_another_digest
+
+# _release_repo DIR: a git repository with this Product's release script, product/, trust/ and a test release key
+# (DIR/keys). main is at HEAD and feature is one commit that is not on main. DIR/bin/gh answers release view from GH_MODE.
+_release_repo() {
+  local d="$1"
+  mkdir -p "$d/scripts" "$d/trust" "$d/bin"
+  cp "$ROOT/scripts/lib.sh" "$ROOT/scripts/release.sh" "$d/scripts/"
+  _copy_product "$d/product"
+  cp "$ROOT/trust/application-release-key.pem" "$d/trust/"
+  _key_pair "$d/keys"
+  cp "$d/keys/public.pem" "$d/trust/product-release-key.pem"
+  # the stub's ${GH_MODE} is for the stub itself, not for this shell
+  # shellcheck disable=SC2016
+  printf '%s\n' '#!/usr/bin/env bash' 'case "$1" in' '  release) case "${GH_MODE:-notfound}" in' \
+    '    exists) echo "title: exists"; exit 0 ;;' '    notfound) echo "release not found" >&2; exit 1 ;;' \
+    '    notfound2) echo "release not found" >&2; exit 2 ;;' '    http404) echo "HTTP 404: Not Found" >&2; exit 1 ;;' \
+    '    *) echo "HTTP 401: Bad credentials" >&2; exit 1 ;;' '  esac ;;' '  api) case "$2" in' \
+    '    *git/ref/tags/*) echo "${GH_REF_TYPE:-commit} ${GH_REF_SHA:?no GH_REF_SHA}" ;;' \
+    '    *git/tags/*) echo "${GH_TAGOBJ_TYPE:-commit} ${GH_TAGOBJ_SHA:?no GH_TAGOBJ_SHA}" ;;' '  esac ;;' 'esac' > "$d/bin/gh"
+  chmod +x "$d/bin/gh"
+  (
+    cd "$d" && git init -q && git checkout -q -b main && git config user.email test@example.com && git config user.name test
+    git add -A && git commit -q -m main && git update-ref refs/remotes/origin/main HEAD
+    git checkout -q -b feature && echo x > x && git add x && git commit -q -m feature
+  )
+}
+
+# _rel_check DIR REF SHA KEYFILE MODE: release.sh check in the repository DIR. KEYFILE holds the secret ("" for none).
+_rel_check() {
+  local d="$1" key="" ev
+  [[ -z "$4" ]] || key="$(cat "$4")"
+  # the event a run of this ref has: a tag is pushed, main is run by hand. REL_EVENT overrides it.
+  case "$2" in refs/tags/*) ev=push ;; *) ev=workflow_dispatch ;; esac
+  capture env RELEASE_REF="$2" RELEASE_EVENT="${REL_EVENT:-$ev}" RELEASE_SHA="$3" RELEASE_REPO=lioramilbaum/product \
+    RELEASE_GH="${REL_GH:-$d/bin/gh}" GH_MODE="$5" OCM_SIGNING_KEY="$key" bash "$d/scripts/release.sh" check
+}
+
+test_release_check_passes_correct_input_and_names_each_stop() {
+  local d="$1/repo" main feature
+  _release_repo "$d"
+  main="$(git -C "$d" rev-parse main)"
+  feature="$(git -C "$d" rev-parse feature)"
+  # correct input: a tag on main, the matching key, and no release yet
+  _rel_check "$d" refs/tags/v1.0.0 "$main" "$d/keys/private.pem" notfound
+  expect_pass || return 1
+  assert_contains "$CAPTURE_OUT" "release check passed: v1.0.0" || return 1
+  # a wrong tag
+  _rel_check "$d" refs/tags/v1.0.1 "$main" "$d/keys/private.pem" notfound
+  expect_failure "tag v1.0.1 does not match product/VERSION: a release is tagged v1.0.0" || return 1
+  # a commit that is not on main
+  _rel_check "$d" refs/tags/v1.0.0 "$feature" "$d/keys/private.pem" notfound
+  expect_failure "the tagged commit $feature is not on main" || return 1
+  # a missing secret
+  _rel_check "$d" refs/tags/v1.0.0 "$main" "" notfound
+  expect_failure "OCM_SIGNING_KEY secret is not set" || return 1
+  # a wrong key: another private key, whose public half is not the committed one
+  _key_pair "$1/other"
+  _rel_check "$d" refs/tags/v1.0.0 "$main" "$1/other/private.pem" notfound
+  expect_failure "OCM_SIGNING_KEY does not match trust/product-release-key.pem" || return 1
+  # an existing release for the tag
+  _rel_check "$d" refs/tags/v1.0.0 "$main" "$d/keys/private.pem" exists
+  expect_failure "release v1.0.0 already exists" || return 1
+  # a release check that cannot tell whether the release exists stops too
+  _rel_check "$d" refs/tags/v1.0.0 "$main" "$d/keys/private.pem" error
+  expect_failure "cannot check for release v1.0.0" || return 1
+}
+run_test "release check: correct input passes; a wrong tag, a commit off main, a missing or wrong key, and an existing release each stop with their own message" test_release_check_passes_correct_input_and_names_each_stop
+
+test_release_check_rehearsal_skips_only_the_tag_checks() {
+  local d="$1/repo" main feature
+  _release_repo "$d"
+  main="$(git -C "$d" rev-parse main)"
+  feature="$(git -C "$d" rev-parse feature)"
+  # a rehearsal from main passes with a commit that is not a tag, and never asks GitHub about a release
+  _rel_check "$d" refs/heads/main "$feature" "$d/keys/private.pem" error
+  expect_pass || return 1
+  assert_contains "$CAPTURE_OUT" "rehearsal check passed" || return 1
+  # the key is still checked on a rehearsal
+  _rel_check "$d" refs/heads/main "$main" "" error
+  expect_failure "OCM_SIGNING_KEY secret is not set" || return 1
+  # a rehearsal from another branch is refused
+  _rel_check "$d" refs/heads/feature "$feature" "$d/keys/private.pem" notfound
+  expect_failure "a rehearsal runs from main; not refs/heads/feature" || return 1
+  # a -dev product/VERSION is never released
+  printf '1.0.0-dev\n' > "$d/product/VERSION"
+  _rel_check "$d" refs/heads/main "$main" "$d/keys/private.pem" notfound
+  expect_failure "product/VERSION must be X.Y.Z for a release, found: 1.0.0-dev" || return 1
+}
+run_test "release check: a rehearsal from main skips only the tag checks, and a -dev version is refused" test_release_check_rehearsal_skips_only_the_tag_checks
+
+test_release_check_existing_release_answer_must_be_exactly_not_found() {
+  local d="$1/repo" main
+  _release_repo "$d"
+  main="$(git -C "$d" rev-parse main)"
+  # gh's own "release not found" with exit 1 is the only answer that lets a release go on
+  _rel_check "$d" refs/tags/v1.0.0 "$main" "$d/keys/private.pem" notfound
+  expect_pass || return 1
+  # a 404 that is not "release not found" stops the release
+  _rel_check "$d" refs/tags/v1.0.0 "$main" "$d/keys/private.pem" http404
+  expect_failure "cannot check for release v1.0.0 (exit 1): HTTP 404: Not Found" || return 1
+  # "release not found" with another exit code stops it too
+  _rel_check "$d" refs/tags/v1.0.0 "$main" "$d/keys/private.pem" notfound2
+  expect_failure "cannot check for release v1.0.0 (exit 2): release not found" || return 1
+  # no gh at all stops the release
+  REL_GH="$d/bin/no-such-gh" _rel_check "$d" refs/tags/v1.0.0 "$main" "$d/keys/private.pem" notfound
+  expect_failure "cannot check for release v1.0.0 (exit 127)" || return 1
+}
+run_test "release check: only gh's exact 'release not found' with exit 1 lets a release go on; a 404, another exit code or a missing gh stops it" test_release_check_existing_release_answer_must_be_exactly_not_found
+
+test_release_check_refuses_a_tag_from_a_dispatch_and_main_from_a_push() {
+  local d="$1/repo" main
+  _release_repo "$d"
+  main="$(git -C "$d" rev-parse main)"
+  REL_EVENT=workflow_dispatch _rel_check "$d" refs/tags/v1.0.0 "$main" "$d/keys/private.pem" notfound
+  expect_failure "a release is a push of its tag; this run is a workflow_dispatch of refs/tags/v1.0.0" || return 1
+  REL_EVENT=push _rel_check "$d" refs/heads/main "$main" "$d/keys/private.pem" notfound
+  expect_failure "a rehearsal is a manual run from main; this run is a push of main" || return 1
+}
+run_test "release check: a tag must come from a push, and a rehearsal from a manual run of main" test_release_check_refuses_a_tag_from_a_dispatch_and_main_from_a_push
+
+# _pub_check DIR SHA [ENV...]: release.sh publish-check in the repository DIR, with the gh stub's answers in ENV
+_pub_check() {
+  local d="$1" sha="$2"
+  shift 2
+  capture env RELEASE_TAG=v1.0.0 RELEASE_SHA="$sha" RELEASE_REPO=lioramilbaum/product RELEASE_GH="$d/bin/gh" "$@" \
+    bash "$d/scripts/release.sh" publish-check
+}
+
+test_publish_check_stops_unless_the_remote_tag_is_the_commit_of_the_run() {
+  local d="$1/repo" main feature tagobj="1111111111111111111111111111111111111111"
+  _release_repo "$d"
+  main="$(git -C "$d" rev-parse main)"
+  feature="$(git -C "$d" rev-parse feature)"
+  # a lightweight tag on the commit of this run
+  _pub_check "$d" "$main" GH_REF_TYPE=commit GH_REF_SHA="$main"
+  expect_pass || return 1
+  assert_contains "$CAPTURE_OUT" "is at $main: the release is that commit" || return 1
+  # a tag moved to another commit after the check
+  _pub_check "$d" "$main" GH_REF_TYPE=commit GH_REF_SHA="$feature"
+  expect_failure "tag v1.0.0 is at $feature on lioramilbaum/product, not the commit this run was built from ($main)" || return 1
+  # an annotated tag is peeled to its commit before the comparison
+  _pub_check "$d" "$main" GH_REF_TYPE=tag GH_REF_SHA="$tagobj" GH_TAGOBJ_TYPE=commit GH_TAGOBJ_SHA="$main"
+  expect_pass || return 1
+  _pub_check "$d" "$main" GH_REF_TYPE=tag GH_REF_SHA="$tagobj" GH_TAGOBJ_TYPE=commit GH_TAGOBJ_SHA="$feature"
+  expect_failure "is at $feature on lioramilbaum/product" || return 1
+  # a tag that cannot be read stops the release
+  _pub_check "$d" "$main"
+  expect_failure "cannot read tag v1.0.0 on lioramilbaum/product" || return 1
+}
+run_test "publish check: the remote tag, peeled through an annotated tag, must be the commit this run was built from" test_publish_check_stops_unless_the_remote_tag_is_the_commit_of_the_run
+
+test_e2e_version_is_dev_for_a_pull_request_and_exact_for_a_release() {
+  local release
+  release="$(tr -d '[:space:]' < "$ROOT/product/VERSION")"
+  capture bash "$ROOT/scripts/release.sh" version ""
+  expect_pass || return 1
+  assert_eq "$CAPTURE_OUT" "$release-dev" "a pull request builds the -dev version" || return 1
+  capture bash "$ROOT/scripts/release.sh" version "$release"
+  expect_pass || return 1
+  assert_eq "$CAPTURE_OUT" "$release" "a release builds its own version" || return 1
+  capture bash "$ROOT/scripts/release.sh" version 1.0.1
+  expect_failure "version 1.0.1 is not product/VERSION" || return 1
+  capture bash "$ROOT/scripts/release.sh" version "$release-dev"
+  expect_failure "is not product/VERSION" || return 1
+}
+run_test "e2e version: an empty input is the -dev build, a release input must equal product/VERSION" test_e2e_version_is_dev_for_a_pull_request_and_exact_for_a_release
+
+test_stale_package_is_refused_at_step_2() {
+  local d="$1/stale"
+  mkdir -p "$d"
+  bash "$ROOT/test/tamper.sh" stale "$GOLDEN_DIR/package" "$d/package" >/dev/null
+  capture env PACKAGE_DIR="$d/package" PRODUCT_KEY="$d/product-public-key.pem" PRODUCT_VERSION="$PRODUCT_VERSION" \
+    PRODUCT_DIGEST="$(cat "$d/PRODUCT_DIGEST")" CHECK_OUT="$d/check" bash "$ROOT/scripts/check-package.sh"
+  expect_failure "step 2 failed" || return 1
+}
+run_test "stale: a Product changed after signing keeps its signature and is refused at step 2 under its own key" test_stale_package_is_refused_at_step_2
+
+# _rsa_at_least_3072 FILE: FILE is an RSA public key of at least 3072 bits
+_rsa_at_least_3072() {
+  local bits
+  bits="$(openssl rsa -pubin -in "$1" -noout -text 2>/dev/null | sed -n 's/.*Public-Key: (\([0-9]*\) bit).*/\1/p')"
+  [[ -n "$bits" && "$bits" -ge 3072 ]]
+}
+
+test_committed_release_key_is_rsa_at_least_3072_public() {
+  local f="$ROOT/trust/product-release-key.pem" weak="$1/weak.pem"
+  [[ -f "$f" ]] || { echo "  trust/product-release-key.pem is not committed yet (the owner adds the public key)" >&2; return 1; }
+  if grep -q 'PRIVATE KEY' "$f"; then echo "  the release key file holds private key material" >&2; return 1; fi
+  _rsa_at_least_3072 "$f" || { echo "  the release key is not an RSA public key of at least 3072 bits" >&2; return 1; }
+  # the rule itself: a 2048-bit RSA public key is refused
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$1/weak.priv" 2>/dev/null
+  openssl pkey -in "$1/weak.priv" -pubout -out "$weak" 2>/dev/null
+  if _rsa_at_least_3072 "$weak"; then echo "  a 2048-bit RSA public key passes the 3072-bit rule" >&2; return 1; fi
+}
+run_test "trust/product-release-key.pem is an RSA public key of at least 3072 bits with no private material" test_committed_release_key_is_rsa_at_least_3072_public
+
+test_tampered_packages_never_verify_with_the_product_key() {
+  _golden
+  local mode d
+  for mode in signature reference-resigned application missing external global-access source-access repository-context access-commit label-digest layer config; do
+    d="$1/$mode"
+    mkdir -p "$d"
+    bash "$ROOT/test/tamper.sh" "$mode" "$GOLDEN_DIR/package" "$d/package" >/dev/null
+    # Every case but signature verifies with its own throwaway key: that key signed the case. The signature case has a
+    # broken signature on purpose, so no key verifies it.
+    _verify "$d/package" "$d/product-public-key.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
+    if [[ "$mode" == signature ]]; then
+      [[ $CAPTURE_RC -ne 0 ]] || { echo "  signature: a broken signature verifies" >&2; return 1; }
+    else
+      expect_pass || { echo "  $mode: not signed by its own key" >&2; return 1; }
+    fi
+    # and it never verifies with the Product key that signed the golden package
+    _verify "$d/package" "$GOLDEN_DIR/keys/public.pem" "github.com/lioramilbaum/product:$PRODUCT_VERSION"
+    [[ $CAPTURE_RC -ne 0 ]] || { echo "  $mode: a tampered package verifies with the Product key" >&2; return 1; }
+  done
+}
+run_test "every tampered package is signed by its own key and never verifies with the Product key" test_tampered_packages_never_verify_with_the_product_key
+
+test_only_the_release_passes_the_signing_key_and_the_release_is_locked() {
+  python3 -I - "$ROOT/.github/workflows" <<'PY' || return 1
+import glob, json, os, sys
+import yaml
+bad = []
+for path in sorted(glob.glob(os.path.join(sys.argv[1], "*.y*ml"))):
+    name = os.path.basename(path)
+    wf = yaml.safe_load(open(path))
+    for jn, job in (wf.get("jobs") or {}).items():
+        rest = {k: v for k, v in job.items() if k not in ("steps", "secrets")}
+        if "secrets.OCM_SIGNING_KEY" in json.dumps(rest):
+            bad.append(f"{name} {jn}: the signing key is read outside a step")
+        if isinstance(job.get("secrets"), dict) and "OCM_SIGNING_KEY" in job["secrets"] and (name, jn) != ("release.yaml", "e2e"):
+            bad.append(f"{name} {jn}: passes the signing key")
+        for step in job.get("steps") or []:
+            if "secrets.OCM_SIGNING_KEY" in json.dumps(step):
+                allowed = (name, jn) == ("release.yaml", "check") or (
+                    name == "e2e.yaml" and "inputs.version" in str(step.get("if", "")))
+                if not allowed:
+                    bad.append(f"{name} {jn}: the signing key is read in a step that a pull request or push can run")
+if bad:
+    print("\n".join(bad), file=sys.stderr)
+    sys.exit(1)
+PY
+  # release.yaml: one job writes contents, that job is publish, and it reads no secret but the signing key
+  python3 -I - "$ROOT/.github/workflows" <<'PY' || return 1
+import os, re, sys
+import yaml
+d = sys.argv[1]
+rel = yaml.safe_load(open(os.path.join(d, "release.yaml")))
+writers = [jn for jn, j in rel["jobs"].items() if (j.get("permissions") or {}).get("contents") == "write"]
+assert writers == ["publish"], f"contents: write in {writers}"
+text = open(os.path.join(d, "release.yaml")).read()
+assert set(re.findall(r"secrets\.(\w+)", text)) <= {"OCM_SIGNING_KEY"}, "release.yaml reads another secret"
+assert not re.search(r"packages|id-token|ghcr", text), "release.yaml names GHCR, packages or id-token"
+assert text.count("gh release create") == 1 and not re.search(r"gh release (edit|upload|delete)", text), "release changes"
+for jn, j in rel["jobs"].items():
+    assert "lioramilbaum/product" in str(j.get("if", "")), f"release.yaml {jn} runs in another repository"
+pub = rel["jobs"]["publish"]
+assert "refs/tags/v" in pub["if"] and "push" in pub["if"], "publish is not limited to a tag push"
+for name in ("e2e.yaml", "ci.yaml"):
+    wf = yaml.safe_load(open(os.path.join(d, name)))
+    assert (wf.get("permissions") or {}).get("contents") == "read", f"{name} top-level permissions do not read contents only"
+    for jn, j in wf["jobs"].items():
+        assert (j.get("permissions") or {}).get("contents") != "write", f"{name} {jn} writes contents"
+e2e = yaml.safe_load(open(os.path.join(d, "e2e.yaml")))
+group = e2e["concurrency"]["group"]
+assert "github.event_name" in group and "github.ref" in group, "e2e concurrency group does not separate the callers"
+PY
+}
+run_test "only release.yaml passes the signing key; the publish job alone writes contents, once, from a tag push" test_only_the_release_passes_the_signing_key_and_the_release_is_locked
+
+test_release_workflow_wiring_is_as_the_release_needs() {
+  python3 -I - "$ROOT/.github/workflows" <<'PY' || return 1
+import os, re, sys
+import yaml
+d = sys.argv[1]
+def load(name):
+    return yaml.safe_load(open(os.path.join(d, name)))
+def steps_of(job):
+    return job.get("steps") or []
+def indexes(steps, pred):
+    return [i for i, s in enumerate(steps) if pred(s)]
+def secrets_in(text):
+    return set(re.findall(r"secrets\.(\w+)", text))
+def needs(job):
+    n = job.get("needs") or []
+    return sorted([n] if isinstance(n, str) else n)
+def run_of(step):
+    return str(step.get("run", "")).strip()
+def step_running(job, command):
+    hits = [s for s in steps_of(job) if run_of(s) == command]
+    assert len(hits) == 1, f"{len(hits)} steps run {command!r}, expected one"
+    return hits[0]
+
+# release.yaml: the job graph. check first; e2e after check; assemble after check and e2e; publish after assemble
+rel = load("release.yaml")
+jobs = rel["jobs"]
+assert needs(jobs["check"]) == [], f"check needs {needs(jobs['check'])}"
+assert needs(jobs["e2e"]) == ["check"], f"e2e needs {needs(jobs['e2e'])}"
+assert needs(jobs["assemble"]) == ["check", "e2e"], f"assemble needs {needs(jobs['assemble'])}"
+assert needs(jobs["publish"]) == ["assemble"], f"publish needs {needs(jobs['publish'])}"
+assert jobs["e2e"].get("uses") == "./.github/workflows/e2e.yaml", "e2e does not call e2e.yaml"
+assert jobs["e2e"]["with"]["version"] == "${{ needs.check.outputs.version }}", "e2e does not pass the checked version"
+assert set(jobs["e2e"]["secrets"]) == {"OCM_SIGNING_KEY"}, "e2e passes other secrets than the signing key"
+assert secrets_in(open(os.path.join(d, "release.yaml")).read()) <= {"OCM_SIGNING_KEY"}, "release.yaml reads another secret"
+
+# the RELEASE_* mappings of the check and of the publish check
+want = {"RELEASE_REF": "${{ github.ref }}", "RELEASE_EVENT": "${{ github.event_name }}",
+        "RELEASE_SHA": "${{ github.sha }}", "RELEASE_REPO": "${{ github.repository }}"}
+env = step_running(jobs["check"], "bash scripts/release.sh check").get("env") or {}
+for k, v in want.items():
+    assert env.get(k) == v, f"check: {k} is {env.get(k)!r}, not {v!r}"
+want = {"RELEASE_TAG": "${{ github.ref_name }}", "RELEASE_SHA": "${{ github.sha }}", "RELEASE_REPO": "${{ github.repository }}"}
+pub_steps = steps_of(jobs["publish"])
+pub_check = step_running(jobs["publish"], "bash scripts/release.sh publish-check")
+env = pub_check.get("env") or {}
+for k, v in want.items():
+    assert env.get(k) == v, f"publish-check: {k} is {env.get(k)!r}, not {v!r}"
+
+# publish: a checkout first, the tag checked just before the release is created, then sha256sum -c and --verify-tag
+checkout = indexes(pub_steps, lambda s: str(s.get("uses", "")).startswith("actions/checkout"))
+create = indexes(pub_steps, lambda s: "gh release create" in str(s.get("run", "")))
+assert len(create) == 1, "publish does not create one release"
+assert checkout and checkout[0] < pub_steps.index(pub_check), "publish-check runs before the checkout it needs"
+assert pub_steps.index(pub_check) < create[0], "the tag is not checked before the release is created"
+run = pub_steps[create[0]]["run"]
+assert "--verify-tag" in run, "the release is created without --verify-tag"
+assert "sha256sum -c SHA256SUMS" in run, "the assets are not checked against SHA256SUMS before the release"
+assert run.index("sha256sum -c SHA256SUMS") < run.index("gh release create"), "SHA256SUMS is checked after the release"
+
+# e2e.yaml: the signing key is written and removed in the package job; the removal always runs, before the bundle and every upload
+e2e = load("e2e.yaml")
+pkg = steps_of(e2e["jobs"]["package"])
+key = indexes(pkg, lambda s: s.get("name") == "Write the release signing key (release call only)")
+assert len(key) == 1, "the release key is not written in one step"
+assert secrets_in(str(pkg[key[0]])) <= {"OCM_SIGNING_KEY"}, "the e2e key step reads another secret"
+signing = indexes(pkg, lambda s: "SIGNING_KEY=${{ env.SIGNING_KEY }}" in str((s.get("with") or {}).get("env", "")))
+assert len(signing) == 1, "the sign step does not get the key"
+removal = indexes(pkg, lambda s: run_of(s) == "rm -f build/keys/release-private.pem")
+assert len(removal) == 1, "the release key is not removed in one step"
+rm = pkg[removal[0]]
+assert "always()" in str(rm.get("if", "")) and "inputs.version" in str(rm.get("if", "")), "the key removal is not always() on a release call"
+assert signing[0] < removal[0], "the key is removed before the sign step"
+bundle = indexes(pkg, lambda s: "fixture.sh bundle" in str((s.get("with") or {}).get("runCmd", "")))
+assert len(bundle) == 1 and bundle[0] > removal[0], "the bundle does not run after the key is removed"
+assert "SIGNING_KEY=" not in str((pkg[bundle[0]].get("with") or {}).get("env", "")), "the bundle step gets the signing key"
+uploads = indexes(pkg, lambda s: str(s.get("uses", "")).startswith("actions/upload-artifact"))
+assert uploads and all(u > removal[0] for u in uploads), "an upload runs before the key is removed"
+for jn, j in e2e["jobs"].items():
+    assert "SIGNING_KEY" not in str(j.get("env", "")), f"e2e {jn} sets the signing key at job level"
+print("wiring ok")
+PY
+}
+run_test "release workflows: the job graph, the publish checks, the key removal, the uploads and the RELEASE_* mappings are as the release needs" test_release_workflow_wiring_is_as_the_release_needs
 
 # _body FILE NAME: the body of a shell function in FILE, without its comment lines, for the structure checks below
 _body() {

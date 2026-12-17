@@ -73,33 +73,33 @@ image() {
   echo "tools image tagged locally: $TOOLS_IMAGE"
 }
 
-# _tamper MODE OUT: a tampered copy of the package in OUT/package, with OUT/package.sha256 (made by tamper.sh in the tools
-# image; ocm signs the re-signed mode)
+# _tamper MODE OUT: a tampered copy of the package in OUT/package, with OUT/PRODUCT_DIGEST, OUT/product-public-key.pem and
+# OUT/package.sha256 (made by tamper.sh in the tools image). tamper.sh signs with a throwaway key of its own, so no
+# signing key is needed here.
 _tamper() {
   local mode="$1" out="$2" rc=0
   _tools "tamper-$mode" \
     "$PRODUCT_ROOT/test:/work/repo/test:ro" "$PRODUCT_ROOT/scripts:/work/repo/scripts:ro" \
     "$PRODUCT_ROOT/product:/work/repo/product:ro" "$PRODUCT_ROOT/trust:/work/repo/trust:ro" \
-    "$PACKAGE:/work/src:ro" "$out:/work/out" "$BUILD_DIR/keys/private.pem:/work/sign/private.pem:ro" \
-    -- env REFERENCE_SIGNING_KEY=/work/sign/private.pem bash /work/repo/test/tamper.sh "$mode" /work/src /work/out/package \
+    "$PACKAGE:/work/src:ro" "$out:/work/out" \
+    -- bash /work/repo/test/tamper.sh "$mode" /work/src /work/out/package \
     > "$out/tamper.log" 2>&1 || rc=$?
   [[ "$rc" -eq 0 ]] || { cat "$out/tamper.log" >&2; die "tamper.sh $mode failed"; }
 }
 
 # _negative_package MODE OUT: the tampered package of MODE. A tampered package is reused only when the package it was cut
-# from and its own index still match the digests recorded when it was made (the CI day1 job has no signing key, so it
-# reuses the packages of the package job). Otherwise it is made again here, which needs the signing key.
+# from and its own index still match the digests recorded when it was made, and its release record is there. Otherwise
+# it is made again here. The CI day1 job reuses the packages of the package job.
 _negative_package() {
   local mode="$1" out="$2" recorded
   recorded="source $(sha256 "$PACKAGE/ctf/artifact-index.json")
 tampered $(sha256 "$out/package/ctf/artifact-index.json" 2>/dev/null || echo none)"
-  if [[ -d "$out/package" && -f "$out/package.sha256" ]]; then
+  if [[ -d "$out/package" && -f "$out/package.sha256" && -f "$out/PRODUCT_DIGEST" && -f "$out/product-public-key.pem" ]]; then
     if [[ "$(cat "$out/package.sha256")" == "$recorded" ]]; then
       return 0
     fi
     echo "$mode: the tampered package was cut from another package or does not match: making it again" >&2
   fi
-  [[ -f "$BUILD_DIR/keys/private.pem" ]] || die "$mode: no tampered package, and no signing key to make one (CI makes them in the package job)"
   rm -rf "$out"
   mkdir -p "$out"
   _tamper "$mode" "$out"
@@ -127,14 +127,13 @@ negative() {
     out="$NEG/$mode"
     evid="$EVID/negative/$mode"
     _negative_package "$mode" "$out"
-    # A re-signed Product comes with the release record its build would have written (tamper.sh)
-    rel="$RELEASE"
-    [[ ! -f "$out/PRODUCT_DIGEST" ]] || rel="$out/release"
-    if [[ "$rel" != "$RELEASE" ]]; then
-      mkdir -p "$rel"
-      cp "$RELEASE/PRODUCT_VERSION" "$RELEASE/product-public-key.pem" "$rel/"
-      cp "$out/PRODUCT_DIGEST" "$rel/PRODUCT_DIGEST"
-    fi
+    # A tampered Product is signed with its own throwaway key (tamper.sh), so its release record carries that key's
+    # public half and its signed digest. The record's version is the release's, and the refusal must come from the case.
+    rel="$out/release"
+    mkdir -p "$rel"
+    cp "$RELEASE/PRODUCT_VERSION" "$rel/"
+    cp "$out/product-public-key.pem" "$rel/product-public-key.pem"
+    cp "$out/PRODUCT_DIGEST" "$rel/PRODUCT_DIGEST"
     rm -rf "$evid"
     mkdir -p "$evid"
     rc=0

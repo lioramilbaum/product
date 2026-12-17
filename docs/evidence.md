@@ -42,7 +42,7 @@ The pcap files stay in `build/egress` on the runner. Only the text reads are upl
 ## Not in it
 
 - No kubeconfig. The target's kubeconfig holds a client key, so it stays in `build/fixture/cluster`, which CI does not upload.
-- No private key. The Product's throwaway signing key lives only in `build/keys`. The tampered packages are made in CI and uploaded without it. The wrong-key pair is made under `build/day1-negative/wrongkey` and is not uploaded.
+- No private key. The Product's throwaway signing key lives only in `build/keys`. Each tampered package is signed with its own throwaway key, made in a temporary folder and removed when `test/tamper.sh` exits. Only the public half is kept, beside the package, as its release record's key. The release key never signs a tampered package. The wrong-key pair is made under `build/day1-negative/wrongkey` and is not uploaded.
 - No token and no package contents. The package is its own artifact (`product-package`, one day).
 - No fixture bundle. `fixture-platform-bundle` is its own artifact (one day), and it is test setup.
 

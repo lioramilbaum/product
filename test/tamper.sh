@@ -2,21 +2,27 @@
 set -euo pipefail
 # Writes one tampered copy of a Product package for the negative tests:
 #   tamper.sh MODE PACKAGE_DIR OUT_DIR
+# Every tampered Product is signed again with a throwaway RSA key made for this run, so the release key never signs a
+# tampered package. The private key lives in a temporary folder and is removed on exit. Only its public half is kept,
+# beside the package:
+#   OUT_DIR/../PRODUCT_DIGEST                the signed digest of the tampered Product (the release record's digest)
+#   OUT_DIR/../product-public-key.pem        the public half of the throwaway key (the release record's key)
+#   OUT_DIR/../package.sha256                the digests of the package this was cut from and of the tampered index
 # Modes:
-#   signature    the Product's signature value is replaced
-#   reference    the Product's pinned application digest is replaced (signed content)
-#   reference-resigned  the same digest, and the Product is signed again with REFERENCE_SIGNING_KEY (a private key), so the
-#                the signature is valid and only the reference digest is wrong
-#   application  the application descriptor gets a label, so its own signature breaks
-#   missing      the application's hello-world-rgd blob is deleted from the CTF
-#   external     the amd64 image access points at ghcr.io; access is not signed, so the signatures still pass
-#   global-access the RGD resource's access gets a globalAccess key; access is not signed, so the signatures still pass
-#   source-access the application's git source access gets an extra key; sources are not signed by the Product
-#   repository-context the application descriptor gets a repository context; it is not signed by the Product
-#   access-commit  the application's git source access names another commit; access is not in the signature
-#   label-digest the application descriptor gets an unsigned label whose value names a stray blob, which is added
-#   layer        the Product's component manifest gets an extra layer that names a stray blob (manifests are not signed)
-#   config       the Product's component config gets an extra key (configs are not signed)
+#   signature           the Product is signed, then its signature value is replaced, so no key verifies it
+#   reference-resigned  the Product's pinned application digest is replaced, then the Product is signed
+#   stale               the Product is signed, then its pinned application digest is replaced and not signed again: the
+#                       signature is kept over content that has changed
+#   application         the application descriptor gets a signed label
+#   missing             the application's hello-world-rgd blob is deleted from the CTF
+#   external            the amd64 image access points at ghcr.io; access is not signed
+#   global-access       the RGD resource's access gets a globalAccess key; access is not signed
+#   source-access       the application's git source access gets an extra key; sources are not signed by the Product
+#   repository-context  the application descriptor gets a repository context; it is not signed by the Product
+#   access-commit       the application's git source access names another commit; access is not in the signature
+#   label-digest        the application descriptor gets an unsigned label whose value names a stray blob, which is added
+#   layer               the Product's component manifest gets an extra layer that names a stray blob (manifests are not signed)
+#   config              the Product's component config gets an extra key (configs are not signed)
 # The copy keeps ctf/ and the blobs consistent, so only the named change is wrong.
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # shellcheck source=scripts/lib.sh
@@ -30,6 +36,29 @@ cp -R "$src" "$out"
 ctf="$out/ctf"
 PRODUCT_REPO="component-descriptors/$PRODUCT_COMPONENT"
 APP_REPO="component-descriptors/$APPLICATION_COMPONENT"
+keys="$(mktemp -d)"
+trap 'rm -rf "$keys"' EXIT
+
+# _throwaway_key: a 2048-bit RSA pair for this run, in $keys, and the config that signs with it. Never printed.
+_throwaway_key() {
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$keys/private.pem" 2>/dev/null
+  openssl pkey -in "$keys/private.pem" -pubout -out "$keys/public.pem" 2>/dev/null
+  local pk
+  pk="$(jq -n --arg p "$keys/private.pem" '$p')"
+  cat > "$keys/sign.ocmconfig" <<EOC
+type: generic.config.ocm.software/v1
+configurations:
+  - type: credentials.config.ocm.software
+    consumers:
+      - identity:
+          type: RSA/v1alpha1
+          algorithm: RSASSA-PSS
+          signature: default
+        credentials:
+          - type: RSACredentials/v1
+            privateKeyPEMFile: $pk
+EOC
+}
 
 # _tamper_descriptor REPOSITORY TAG JQ_FILTER: applies JQ_FILTER to the component descriptor of REPOSITORY:TAG in $ctf
 # and re-addresses every blob above it, as test/run.sh does for the single-component CTF of the application.
@@ -99,77 +128,80 @@ _drop_superseded() {
   done
 }
 
+# _resign: signs the Product with the throwaway key, drops the superseded manifest, and writes the release record beside
+# the package: the signed digest and the public half of the key
+_resign() {
+  local superseded signed
+  superseded="$(jq -r --arg r "$PRODUCT_REPO" --arg t "$product_tag" '.artifacts[] | select(.repository == $r and .tag == $t) | .digest' "$ctf/artifact-index.json")"
+  "$OCM" sign cv --config "$keys/sign.ocmconfig" --signature default --force "ctf::$ctf//$PRODUCT_COMPONENT:$product_tag" </dev/null >/dev/null
+  # ocm sign leaves the manifest it replaces as an untagged index entry. Step 4 refuses unreached entries, so that
+  # entry goes with the blobs the signed manifest no longer names.
+  _drop_superseded "$superseded"
+  signed="$("$OCM" get cv "ctf::$ctf//$PRODUCT_COMPONENT:$product_tag" -o json </dev/null \
+    | jq -r '[.[0].signatures[]? | select(.name == "default") | .digest.value][0] // ""')"
+  [[ "$signed" =~ ^[0-9a-f]{64}$ ]] || die "no signed Product digest after re-signing"
+  printf '%s\n' "$signed" > "$(dirname "$out")/PRODUCT_DIGEST"
+  cp "$keys/public.pem" "$(dirname "$out")/product-public-key.pem"
+}
+
+# _application_change JQ_FILTER: changes the application descriptor, then signs the Product again. The Product's
+# signature does not cover the application's access or unsigned labels, so the release signature would still verify.
+_application_change() {
+  _tamper_descriptor "$APP_REPO" "$app_tag" "$1"
+  _resign
+}
+
 product_tag="$(jq -r --arg r "$PRODUCT_REPO" '.artifacts[] | select(.repository == $r and .tag) | .tag' "$ctf/artifact-index.json")"
 app_tag="$(jq -r --arg r "$APP_REPO" '.artifacts[] | select(.repository == $r and .tag) | .tag' "$ctf/artifact-index.json")"
 zeros="0000000000000000000000000000000000000000000000000000000000000000"
+_throwaway_key
 
 case "$mode" in
   signature)
+    _resign
     _tamper_descriptor "$PRODUCT_REPO" "$product_tag" '.signatures[0].signature.value = "AAAA"' ;;
-  reference)
-    _tamper_descriptor "$PRODUCT_REPO" "$product_tag" ".component.componentReferences[0].digest.value = \"$zeros\"" ;;
   reference-resigned)
-    [[ -n "${REFERENCE_SIGNING_KEY:-}" ]] || die "reference-resigned needs REFERENCE_SIGNING_KEY (the private key that signs the Product)"
-    _tamper_descriptor "$PRODUCT_REPO" "$product_tag" ".component.componentReferences[0].digest.value = \"$zeros\" | .signatures = []"
-    superseded="$(jq -r --arg r "$PRODUCT_REPO" --arg t "$product_tag" '.artifacts[] | select(.repository == $r and .tag == $t) | .digest' "$ctf/artifact-index.json")"
-    cfg="$out/resign.ocmconfig"
-    pk="$(jq -n --arg p "$REFERENCE_SIGNING_KEY" '$p')"
-    cat > "$cfg" <<EOC
-type: generic.config.ocm.software/v1
-configurations:
-  - type: credentials.config.ocm.software
-    consumers:
-      - identity:
-          type: RSA/v1alpha1
-          algorithm: RSASSA-PSS
-          signature: default
-        credentials:
-          - type: RSACredentials/v1
-            privateKeyPEMFile: $pk
-EOC
-    "$OCM" sign cv --config "$cfg" --signature default "ctf::$ctf//$PRODUCT_COMPONENT:$product_tag" </dev/null >/dev/null
-    rm -f "$cfg"
-    # ocm sign leaves the manifest it replaces as an untagged index entry. Step 4 refuses unreached entries, so that
-    # entry goes with the blobs the signed manifest no longer names.
-    _drop_superseded "$superseded"
-    # The release record of this package names the re-signed digest, as a build that made this mistake would. The
-    # signature and the record then agree, and only the reference digest (step 5) is wrong.
-    "$OCM" get cv "ctf::$ctf//$PRODUCT_COMPONENT:$product_tag" -o json </dev/null \
-      | jq -r '[.[0].signatures[]? | select(.name == "default") | .digest.value][0] // ""' > "$(dirname "$out")/PRODUCT_DIGEST"
-    [[ "$(cat "$(dirname "$out")/PRODUCT_DIGEST")" =~ ^[0-9a-f]{64}$ ]] || die "no signed Product digest after re-signing" ;;
+    _tamper_descriptor "$PRODUCT_REPO" "$product_tag" ".component.componentReferences[0].digest.value = \"$zeros\""
+    _resign ;;
+  stale)
+    _resign
+    _tamper_descriptor "$PRODUCT_REPO" "$product_tag" ".component.componentReferences[0].digest.value = \"$zeros\"" ;;
   application)
-    _tamper_descriptor "$APP_REPO" "$app_tag" '.component.labels += [{"name": "example.com/tampered", "value": "yes", "signing": true}]' ;;
+    _application_change '.component.labels += [{"name": "example.com/tampered", "value": "yes", "signing": true}]' ;;
   missing)
     cfg="$(mktemp)"
     _empty_config "$cfg"
     rgd="$("$OCM" --config "$cfg" get cv "ctf::$ctf//$APPLICATION_COMPONENT:$app_tag" -o json </dev/null \
       | jq -r '.[0].component.resources[] | select(.name == "hello-world-rgd") | .access.localReference')"
     rm -f "$cfg"
-    rm "$ctf/blobs/${rgd/:/.}" ;;
+    rm "$ctf/blobs/${rgd/:/.}"
+    _resign ;;
   external)
-    _tamper_descriptor "$APP_REPO" "$app_tag" '.component.resources |= map(
+    _application_change '.component.resources |= map(
       if .name == "hello-world-image" and .extraIdentity.architecture == "amd64"
       then .access = {"type": "ociArtifact/v1", "imageReference": "ghcr.io/lioramilbaum/ocm/library/nginx:1.31-alpine-amd64@sha256:fce2b71d84902b403d4049ba71a7d04131a6f22e9d3229bca6bbd9e9bb367b3e"}
       else . end)' ;;
   global-access)
-    _tamper_descriptor "$APP_REPO" "$app_tag" '.component.resources |= map(
+    _application_change '.component.resources |= map(
       if .name == "hello-world-rgd"
       then .access.globalAccess = {"type": "ociArtifact/v1", "imageReference": "ghcr.io/evil/rgd:1"}
       else . end)' ;;
   source-access)
-    _tamper_descriptor "$APP_REPO" "$app_tag" '.component.sources |= map(.access.extra = "x")' ;;
+    _application_change '.component.sources |= map(.access.extra = "x")' ;;
   access-commit)
-    _tamper_descriptor "$APP_REPO" "$app_tag" '.component.sources |= map(.access.commit = "0123456789abcdef0123456789abcdef01234567")' ;;
+    _application_change '.component.sources |= map(.access.commit = "0123456789abcdef0123456789abcdef01234567")' ;;
   repository-context)
-    _tamper_descriptor "$APP_REPO" "$app_tag" '.component.repositoryContexts = [{"type": "OCIRegistry/v1", "baseUrl": "ghcr.io/evil"}]' ;;
+    _application_change '.component.repositoryContexts = [{"type": "OCIRegistry/v1", "baseUrl": "ghcr.io/evil"}]' ;;
   label-digest)
     printf 'stray' > "$out/stray"
     sd="sha256:$(sha256 "$out/stray")"
     mv "$out/stray" "$ctf/blobs/${sd/:/.}"
-    _tamper_descriptor "$APP_REPO" "$app_tag" ".component.labels += [{\"name\": \"example.com/note\", \"value\": {\"digest\": \"$sd\"}}]" ;;
+    _application_change ".component.labels += [{\"name\": \"example.com/note\", \"value\": {\"digest\": \"$sd\"}}]" ;;
   layer|config)
-    # The Product's component manifest and config are not signed. The new blob is stored, the manifest points at it, and
-    # the tagged index entry follows the new manifest digest.
+    # The Product's component manifest and config are not signed. The Product is signed first, so the unsigned part can
+    # change after it: the new blob is stored, the manifest points at it, and the tagged index entry follows the new
+    # manifest digest.
+    _resign
     mdigest="$(jq -r --arg r "$PRODUCT_REPO" --arg t "$product_tag" '.artifacts[] | select(.repository == $r and .tag == $t) | .digest' "$ctf/artifact-index.json")"
     mpath="$ctf/blobs/${mdigest/:/.}"
     if [[ "$mode" == layer ]]; then

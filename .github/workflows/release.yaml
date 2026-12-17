@@ -1,0 +1,148 @@
+name: Release
+
+# A push of a tag v*.*.* is the release. A manual run from main is a rehearsal, which publishes nothing. release.sh check
+# refuses every other run: a tag must come from a push, a dispatch must be from main, and the tag must be v<product/VERSION>.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*.*.*'
+
+# Read-only everywhere. Only the publish job gets contents: write.
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # The first job: stops the release unless the tag, the commit, the signing key and the release are as a release needs.
+  check:
+    if: github.repository == 'lioramilbaum/product'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # fetch-depth 0: the commit must be on main, so the history and the branch are needed
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the tag, the commit, the signing key and the release
+        env:
+          RELEASE_REF: ${{ github.ref }}
+          RELEASE_EVENT: ${{ github.event_name }}
+          RELEASE_SHA: ${{ github.sha }}
+          RELEASE_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          OCM_SIGNING_KEY: ${{ secrets.OCM_SIGNING_KEY }}
+        run: bash scripts/release.sh check
+      - name: Read the release version
+        id: version
+        run: |
+          set -euo pipefail
+          echo "version=$(tr -d '[:space:]' < product/VERSION)" >> "$GITHUB_OUTPUT"
+
+  # The exact package that passed E2E is the one released: this run builds it, and assemble downloads it from this run.
+  # Only this call passes the signing key.
+  e2e:
+    needs: [check]
+    if: github.repository == 'lioramilbaum/product'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/e2e.yaml
+    with:
+      version: ${{ needs.check.outputs.version }}
+    secrets:
+      OCM_SIGNING_KEY: ${{ secrets.OCM_SIGNING_KEY }}
+
+  # Checks the package again with the committed key and the recorded digest, and writes the release assets. A rehearsal
+  # stops here, with the assets as a workflow artifact.
+  assemble:
+    needs: [check, e2e]
+    if: github.repository == 'lioramilbaum/product'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the package, the release record and the evidence of this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: product-package
+          path: build/in/package
+      - name: Download the release record
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: product-keys
+          path: build/in/release
+      - name: Download the evidence
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: product-evidence
+          path: build/in/evidence
+      - name: Check the package and assemble the release assets (devcontainer)
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          configFile: .devcontainer/devcontainer.json
+          push: never
+          env: |
+            PACKAGE_DIR=build/in/package
+            RELEASE_DIR=build/in/release
+            EVIDENCE_DIR=build/in/evidence
+          runCmd: bash scripts/release.sh assemble build/assets
+      - name: Upload the release assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: build/assets
+          if-no-files-found: error
+          # A rehearsal's assets carry a real release signature, so they are kept for 7 days only (docs/releases.md says so).
+          retention-days: 7
+          compression-level: 0
+
+  # Creates the release, once, with every asset in one call. --verify-tag stops it if the tag is not on the remote. A
+  # release that already exists makes the call fail, so nothing is overwritten. Only a push of a tag gets here.
+  publish:
+    needs: [assemble]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository == 'lioramilbaum/product'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # The checkout is for scripts/release.sh. Its token is not kept in the git config, and the token is given to the two
+      # steps that call gh.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the release assets
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: assets
+      # Just before the release is created: the remote tag must still be the commit this run was built from.
+      - name: Check the tag is still the commit of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_SHA: ${{ github.sha }}
+          RELEASE_REPO: ${{ github.repository }}
+        run: bash scripts/release.sh publish-check
+      - name: Create the GitHub release with its assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          cd assets
+          sha256sum -c SHA256SUMS
+          gh release create "$TAG" --verify-tag --title "$TAG" \
+            --notes "Signed Product release $TAG. Verify it as described in docs/releases.md." \
+            product-*-day1.tar product-*-evidence.tar product-release-key.pem release.json SHA256SUMS
