@@ -3,6 +3,12 @@
 # shellcheck disable=SC2034 # the variables are read by the scripts that source this file
 set -euo pipefail
 
+# The scripts use associative arrays. macOS ships bash 3.2 at /bin/bash, so the scripts need a newer bash there.
+if (( BASH_VERSINFO[0] < 4 )); then
+  echo "ERROR: bash 4 or later is needed (found $BASH_VERSION); on macOS run the scripts with a Homebrew bash" >&2
+  exit 1
+fi
+
 die() {
   echo "ERROR: $*" >&2
   exit 1
@@ -11,8 +17,21 @@ die() {
 require() {
   local bin
   for bin in "$@"; do
-    command -v "$bin" >/dev/null 2>&1 || die "Required tool not found: $bin"
+    command -v "$bin" >/dev/null 2>&1 || die "Required tool not found: $bin (install it, then run again)"
   done
+}
+
+# version_at_least FOUND MIN: FOUND is MIN or later (dotted numbers)
+version_at_least() {
+  [[ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n1)" == "$2" ]]
+}
+
+# require_tool_version NAME MIN OUTPUT: the first dotted version in OUTPUT (the tool's own version output) is MIN or later
+require_tool_version() {
+  local found
+  found="$(grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' <<< "$3" | head -n1)" || true
+  [[ -n "$found" ]] || die "cannot read the version of $1 from its output: $3"
+  version_at_least "$found" "$2" || die "$1 $2 or later is needed (found $found)"
 }
 
 require jq
@@ -99,4 +118,15 @@ configurations:
           - type: RSACredentials/v1
             publicKeyPEMFile: $key_yaml
 EOF
+}
+
+# plain_http_entry HOST:PORT...: prints an http.config.ocm.software/v1alpha1 list item that reaches each HOST:PORT over
+# plain HTTP. OCM >= 0.25.0 takes plain HTTP only from this config, so a registry without TLS needs it.
+plain_http_entry() {
+  local host
+  printf '  - type: http.config.ocm.software/v1alpha1\n    hosts:\n'
+  for host in "$@"; do
+    [[ "$host" =~ ^[A-Za-z0-9.:_-]+$ ]] || die "plain HTTP host must be host[:port], got '$host'"
+    printf '      "%s":\n        plainHTTP: true\n' "$host"
+  done
 }

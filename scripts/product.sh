@@ -121,7 +121,13 @@ package() {
   "$OCM" transfer cv "ctf::$PRODUCT_CTF//$PRODUCT_COMPONENT:$PRODUCT_VERSION" "ctf::$PACKAGE_DIR/ctf" \
     --recursive --config "$RESOLVERS_CONFIG" </dev/null
   PACKAGE_DIR="$PACKAGE_DIR" PRODUCT_KEY="$PRODUCT_VERIFY_KEY" PRODUCT_VERSION="$PRODUCT_VERSION" \
-    bash "$PRODUCT_ROOT/scripts/check-package.sh"
+    CHECK_OUT="$BUILD_DIR/check" bash "$PRODUCT_ROOT/scripts/check-package.sh"
+  # The release record travels as its own artifact, never inside the package: the signed digest and the public key
+  rm -rf "$BUILD_DIR/release"
+  mkdir -p "$BUILD_DIR/release"
+  cp "$BUILD_DIR/check/product-digest" "$BUILD_DIR/release/PRODUCT_DIGEST"
+  printf '%s\n' "$PRODUCT_VERSION" > "$BUILD_DIR/release/PRODUCT_VERSION"
+  cp "$PRODUCT_VERIFY_KEY" "$BUILD_DIR/release/product-public-key.pem"
 }
 
 case "${1:-}" in

@@ -311,10 +311,15 @@ test_t9_unresolvable_dependency_fails_build() {
 run_test "T9 unresolvable contract dependency fails build" test_t9_unresolvable_dependency_fails_build
 
 test_t10_no_reference_to_application_checkout() {
+  # Only fixture.sh, and the fixture steps of the e2e workflow (lines naming fixture), may refer to an application checkout
   local hits
-  hits="$(grep -rnE 'vendor/|APP_DIR|submodule|gitmodules|recurse-submodules|application/scripts|application/\.devcontainer|release\.sh|keys\.sh|bootstrap-bundle|scripts/build\.sh|make build\b|bash [^ ]*build\.sh' \
-    "$ROOT/scripts" "$ROOT/Makefile" "$ROOT/.github" "$ROOT/.devcontainer" || true)"
-  assert_eq "$hits" "" "no reference to an application source checkout or its scripts" || return 1
+  hits="$(grep -rnE 'vendor/|APP_DIR|submodule|gitmodules|recurse-submodules|application/scripts|application/\.devcontainer|release\.sh|keys\.sh|bootstrap-bundle|scripts/build\.sh|make build\b|bash [^ ]*build\.sh|fixture/source|sourcectl|targetctl|controller\.sh|publish\.sh|application\.git' \
+    "$ROOT/scripts" "$ROOT/Makefile" "$ROOT/.github" "$ROOT/.devcontainer" "$ROOT/tools" "$ROOT/test/tamper.sh" \
+    | grep -v '^[^:]*/scripts/fixture\.sh:' | grep -v '^[^:]*/e2e\.yaml:.*fixture' || true)"
+  assert_eq "$hits" "" "no reference to an application source checkout or its scripts, except fixture.sh and the e2e fixture steps" || return 1
+  # The checkout is fetched only by fixture.sh
+  hits="$(grep -rlE 'git .*(clone|fetch)|fixture/source' "$ROOT/scripts" "$ROOT/Makefile" "$ROOT/.github" | grep -v 'scripts/fixture.sh$' || true)"
+  assert_eq "$hits" "" "only fixture.sh fetches the application" || return 1
 }
 run_test "T10 no script, workflow, Makefile target or devcontainer file refers to an application checkout" test_t10_no_reference_to_application_checkout
 
@@ -697,6 +702,877 @@ test_workflows_pin_actions_and_minimal_permissions() {
   done
 }
 run_test "workflows pin actions by SHA, set permissions and use no secrets" test_workflows_pin_actions_and_minimal_permissions
+
+
+# _good_state CONTRACT OUT: a state that observes every fact the contract declares, as the live platform would report it
+_good_state() {
+  jq '{facts: {
+      kubernetes: .layers.platform.facts.kubernetes,
+      nodeArchitectures: .layers.infrastructure.facts.nodeArchitectures,
+      registryAPI: .layers.platform.facts.registryAPI,
+      ocmControllerChart: .layers.platform.facts.ocmControllerChart,
+      kro: .layers.platform.facts.kro,
+      flux: .layers.platform.facts.flux,
+      servedKinds: .layers.platform.facts.servedKinds,
+      rgdReaderRBAC: .layers.platform.facts.rgdReaderRBAC}}' "$1" > "$2"
+}
+
+test_t11_each_wrong_contract_fact_fails_check() {
+  local c="$PRODUCT_DIR/capability-contract.json" st="$1/state.json" fact
+  _good_state "$c" "$st"
+  capture bash "$ROOT/scripts/environment.sh" check "$st" "$c"
+  expect_pass || return 1
+  assert_contains "$CAPTURE_OUT" "declared" "layer versions are reported as declared" || return 1
+  for fact in kubernetes registryAPI ocmControllerChart kro flux rgdReaderRBAC; do
+    jq --arg f "$fact" '.facts[$f] = "wrong"' "$st" > "$1/bad.json"
+    capture bash "$ROOT/scripts/environment.sh" check "$1/bad.json" "$c"
+    expect_failure "platform.$fact" "failed" || return 1
+  done
+  jq '.facts.servedKinds = .facts.servedKinds[1:]' "$st" > "$1/bad.json"
+  capture bash "$ROOT/scripts/environment.sh" check "$1/bad.json" "$c"
+  expect_failure "platform.servedKinds" "failed" || return 1
+  jq '.facts.nodeArchitectures = ["s390x"]' "$st" > "$1/bad.json"
+  capture bash "$ROOT/scripts/environment.sh" check "$1/bad.json" "$c"
+  expect_failure "infrastructure.nodeArchitectures" "failed" || return 1
+  # A fact the platform does not report fails: only the layer versions are declared, never observed facts
+  jq '.facts.flux = null' "$st" > "$1/bad.json"
+  capture bash "$ROOT/scripts/environment.sh" check "$1/bad.json" "$c"
+  expect_failure "platform.flux" "not reported" || return 1
+  # With no observed facts at all the check fails rather than passing on zero
+  jq '.facts = {}' "$st" > "$1/bad.json"
+  capture bash "$ROOT/scripts/environment.sh" check "$1/bad.json" "$c"
+  expect_failure "contract fact(s) do not match" || return 1
+}
+run_test "T11 each wrong or unreported contract fact fails check; zero observed facts fails" test_t11_each_wrong_contract_fact_fails_check
+
+test_t12_changed_helm_revision_fails_compare() {
+  local base="$1/base.json" final="$1/final.json"
+  jq -n '{facts: {kubernetes: "v1.37.0"}, identity: {helmRevisions: {ocmK8sToolkit: {revision: 1, chart: "0.26.0"}}, nodes: {n: "u1"}}}' > "$base"
+  jq '.identity.helmRevisions.ocmK8sToolkit.revision = 2' "$base" > "$final"
+  capture bash "$ROOT/scripts/environment.sh" compare "$base" "$base"
+  expect_pass || return 1
+  capture bash "$ROOT/scripts/environment.sh" compare "$base" "$final"
+  expect_failure "the platform changed" || return 1
+  assert_contains "$CAPTURE_OUT" '"revision": 2' "the diff names the Helm revision" || return 1
+}
+run_test "T12 compare detects a changed Helm revision and passes an unchanged platform" test_t12_changed_helm_revision_fails_compare
+
+_assert_one_line() {
+  [[ "$(grep -cxF -- "$2" "$1" 2>/dev/null)" -eq 1 ]] || { echo "  $1 does not carry exactly one line: '$2'" >&2; return 1; }
+}
+test_t13_derived_manifest_has_exact_version_and_trust() {
+  _golden
+  local d="$1/state" ev="$1/evidence"
+  mkdir -p "$d/application-registry" "$ev"
+  cp -R "$GOLDEN_DIR/application-release/resources" "$d/application-registry/resources"
+  capture env BUILD_DIR="$1" EVIDENCE="$ev" PACKAGE_DIR="$1" RELEASE_DIR="$1" REGISTRY="10.0.0.5:5000" \
+    bash "$ROOT/scripts/day1.sh" derive arm64
+  expect_pass || return 1
+  local deploy="$d/derived/deploy.yaml" inst="$d/derived/instance.yaml"
+  _assert_one_line "$deploy" "  semver: $APPLICATION_VERSION" || return 1
+  _assert_one_line "$deploy" "    baseUrl: 10.0.0.5:5000/ocm" || return 1
+  grep -qE '^ +name: application-trust$' "$deploy" || { echo "  Component does not read application-trust" >&2; return 1; }
+  grep -qE '^ +name: ocm-plain-http$' "$deploy" || { echo "  Repository does not read ocm-plain-http" >&2; return 1; }
+  grep -qF -- '>=' "$deploy" && { echo "  a range is still in the derived Component" >&2; return 1; }
+  _assert_one_line "$inst" "  architecture: arm64" || return 1
+  _assert_one_line "$inst" "  insecure: true" || return 1
+  assert_contains "$(cat "$ev/derived-deploy.yaml")" "semver: $APPLICATION_VERSION" "evidence copy" || return 1
+}
+run_test "T13 derived manifest carries the exact version, the registry, the trust and the plain-HTTP config" test_t13_derived_manifest_has_exact_version_and_trust
+
+test_t14_isolated_run_has_no_socket_or_host_network() {
+  # A stub docker records the arguments of the Day 1 container. The fixture state is faked: only the run's arguments matter.
+  local fix="$1/fixture/cluster" stub="$1/docker" log="$1/docker.args"
+  mkdir -p "$fix" "$1/release" "$1/package/ctf"
+  printf 'apiVersion: v1\n' > "$fix/kubeconfig.internal"
+  printf '10.0.0.5:5000\n' > "$fix/registry"
+  printf 'x\n' > "$1/release/PRODUCT_DIGEST"
+  printf '{}\n' > "$1/package/ctf/artifact-index.json"
+  printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "%s"\nexit 1\n' "$log" > "$stub"
+  chmod +x "$stub"
+  capture env DOCKER="$stub" BUILD_DIR="$1" bash "$ROOT/scripts/isolated.sh" run
+  [[ -f "$log" ]] || { echo "  the stub was never called" >&2; return 1; }
+  local args
+  args="$(cat "$log")"
+  assert_contains "$args" "--network kind" "the Day 1 container joins the kind network only" || return 1
+  assert_contains "$args" "--cap-drop ALL" "no capabilities" || return 1
+  assert_contains "$args" "--pull never" "no pulls" || return 1
+  for bad in docker.sock "--network host" "--network=host" "--privileged" "fixture/source" "build/fixture:" ; do
+    [[ "$args" != *"$bad"* ]] || { echo "  the Day 1 container has '$bad'" >&2; return 1; }
+  done
+  assert_contains "$args" "/cluster/kubeconfig" "only the kubeconfig of the target is mounted from the fixture" || return 1
+}
+run_test "T14 isolated.sh: no Docker socket, no host network, no capabilities, and no application checkout mounted" test_t14_isolated_run_has_no_socket_or_host_network
+
+test_t15_deploy_refuses_without_verified_import() {
+  local env_=(env BUILD_DIR="$1" EVIDENCE="$1/ev" PACKAGE_DIR="$1" RELEASE_DIR="$1/release" REGISTRY="10.0.0.5:5000")
+  mkdir -p "$1/ev" "$1/state" "$1/release"
+  printf '%s\n' "$ZEROS" > "$1/release/PRODUCT_DIGEST"
+  printf '1.0.0-dev\n' > "$1/release/PRODUCT_VERSION"
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$1/k.pem" 2>/dev/null
+  openssl pkey -in "$1/k.pem" -pubout -out "$1/release/product-public-key.pem" 2>/dev/null
+  # No import record: deploy refuses before anything is applied
+  capture "${env_[@]}" bash "$ROOT/scripts/day1.sh" deploy
+  expect_failure "no verified import of this Product: run import first" || return 1
+  # An import record for another Product digest is refused by the same check, not by an unbound variable
+  printf '{"productDigest":"%s","verified":true}\n' "$(printf 'a%.0s' {1..64})" > "$1/state/import.json"
+  capture "${env_[@]}" bash "$ROOT/scripts/day1.sh" deploy
+  expect_failure "no verified import of this Product: run import first" || return 1
+  [[ "$CAPTURE_OUT" != *unbound* ]] || { echo "  deploy read an unset variable" >&2; return 1; }
+  capture "${env_[@]}" bash "$ROOT/scripts/day1.sh" import
+  expect_failure "no verified target" || return 1
+}
+run_test "T15 deploy refuses without a verified import, and import refuses without a verified target" test_t15_deploy_refuses_without_verified_import
+
+test_scan_refuses_key_material_in_evidence() {
+  mkdir -p "$1/ev"
+  printf 'ok\n' > "$1/ev/trace.json"
+  capture env BUILD_DIR="$1" EVIDENCE="$1/ev" PACKAGE_DIR="$1" RELEASE_DIR="$1" REGISTRY=x:5000 bash "$ROOT/scripts/day1.sh" scan
+  expect_pass || return 1
+  printf -- '-----BEGIN PRIVATE KEY-----\n' > "$1/ev/key.txt"
+  capture env BUILD_DIR="$1" EVIDENCE="$1/ev" PACKAGE_DIR="$1" RELEASE_DIR="$1" REGISTRY=x:5000 bash "$ROOT/scripts/day1.sh" scan
+  expect_failure "secret material in the evidence" || return 1
+}
+run_test "scan passes clean evidence and refuses a private key in it" test_scan_refuses_key_material_in_evidence
+
+# ---- The decision functions of scripts/checks.sh, each on small recorded inputs. A removed check fails its test. ----
+
+# _fn NAME ARGS...: one checks.sh function in its own shell; _libfn does the same for lib.sh
+_fn() {
+  bash -c 'source "$1/scripts/checks.sh"; shift; "$@"' _ "$ROOT" "$@"
+}
+_libfn() {
+  bash -c 'source "$1/scripts/lib.sh"; shift; "$@"' _ "$ROOT" "$@"
+}
+
+# _want pass|fail NAME ARGS...: the function returns as wanted
+_want() {
+  local want="$1" rc=0
+  shift
+  _fn "$@" >/dev/null 2>&1 || rc=$?
+  if [[ "$want" == pass && $rc -ne 0 ]]; then echo "  $1 refused, expected pass (args: ${*:2})" >&2; return 1; fi
+  if [[ "$want" == fail && $rc -eq 0 ]]; then echo "  $1 passed, expected refusal (args: ${*:2})" >&2; return 1; fi
+}
+
+DG=a8fb18930226142341addf4d27fec1a9960d21391d1240e3ece1a2b694624ec8
+OTHER_DG=0000000000000000000000000000000000000000000000000000000000000000
+
+# _reglog METHOD DIGEST STATUS AGENT: one access-log line of the target registry
+_reglog() {
+  printf '10.0.0.9 - - [17/Dec/2026:10:00:00 +0000] "%s /v2/ocm/hello-world/manifests/sha256:%s HTTP/1.1" %s 512 "" "%s"\n' \
+    "$1" "$2" "$3" "$4"
+}
+
+test_checks_node_pulled_manifest() {
+  local log="$1/registry.log"
+  _reglog GET "$DG" 200 "containerd/2.3.4" > "$log"
+  _want pass node_pulled_manifest "$log" "$DG" || return 1
+  _reglog HEAD "$DG" 200 "containerd/2.3.4" > "$log"
+  _want pass node_pulled_manifest "$log" "$DG" || return 1
+  # The import is OCM's client, not the node: its lines alone do not show a containerd pull
+  _reglog GET "$DG" 200 "OCM/0.26.0" > "$log"
+  _want fail node_pulled_manifest "$log" "$DG" || return 1
+  { _reglog GET "$DG" 200 "OCM/0.26.0"; _reglog GET "$DG" 404 "containerd/2.3.4"; } > "$log"
+  _want fail node_pulled_manifest "$log" "$DG" || return 1
+  _reglog GET "$DG" 200 "containerd/2.3.4" > "$log"
+  _want fail node_pulled_manifest "$log" "$OTHER_DG" || return 1
+}
+run_test "checks: node_pulled_manifest needs a containerd 200 for the digest; import lines do not count" test_checks_node_pulled_manifest
+
+# _ctl LINE_BODY: one controller log line
+_ctl() {
+  printf '{"level":"info","ts":"2026-12-17T10:00:00Z","msg":"%s",%s}\n' "$1" "$2"
+}
+COMP='"Component":{"name":"application","version":"0.1.0"}'
+RGD='"Resource":{"name":"hello-world-rgd","version":"0.1.0"}'
+
+test_checks_controller_verified() {
+  local log="$1/controller.log"
+  { _ctl "verified signature" "$COMP"; _ctl "verified signature" "$RGD"; } > "$log"
+  _want pass controller_verified "$log" || return 1
+  _ctl "verified signature" "$COMP" > "$log"
+  _want fail controller_verified "$log" || return 1
+  _ctl "verified signature" "$RGD" > "$log"
+  _want fail controller_verified "$log" || return 1
+  { _ctl "reconciled" "$COMP"; _ctl "reconciled" "$RGD"; } > "$log"
+  _want fail controller_verified "$log" || return 1
+}
+run_test "checks: controller_verified needs a verified signature for both the application Component and the RGD" test_checks_controller_verified
+
+test_checks_pod_image() {
+  local reg=10.0.0.5:5000 pods="$1/pods.json" img
+  printf '{"items":[{"spec":{"containers":[{"image":"%s/ocm/hello-world@sha256:%s"}]},"status":{"containerStatuses":[{"imageID":"%s/ocm/hello-world@sha256:%s"}]}}]}\n' \
+    "$reg" "$DG" "$reg" "$DG" > "$pods"
+  img="$(_fn pod_image "$pods" "$reg" "$DG")" || { echo "  pod_image refused the running pod" >&2; return 1; }
+  assert_eq "$img" "$reg/ocm/hello-world@sha256:$DG" "the image comes from the pod" || return 1
+  _want fail pod_image "$pods" "$reg" "$OTHER_DG" || return 1
+  _want fail pod_image "$pods" "other:5000" "$DG" || return 1
+  printf '{"items":[{"spec":{"containers":[{"image":"%s/ocm/hello-world@sha256:%s"}]},"status":{"containerStatuses":[{"imageID":"%s/ocm/hello-world@sha256:%s"}]}}]}\n' \
+    "$reg" "$DG" "$reg" "$OTHER_DG" > "$pods"
+  _want fail pod_image "$pods" "$reg" "$DG" || return 1
+}
+run_test "checks: pod_image takes the image from a pod pinned to the signed digest, with a matching imageID" test_checks_pod_image
+
+test_checks_product_digest_matches() {
+  _want pass product_digest_matches "$DG" "$DG" || return 1
+  _want fail product_digest_matches "$DG" "$OTHER_DG" || return 1
+  _want fail product_digest_matches "" "" || return 1
+}
+run_test "checks: product_digest_matches refuses a different or empty signed digest" test_checks_product_digest_matches
+
+test_checks_trust_key_matches() {
+  local key="$1/key.pem" pub="$1/public.pem" der pem
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$key" 2>/dev/null
+  openssl pkey -in "$key" -pubout -out "$pub" 2>/dev/null
+  der="$(openssl pkey -pubin -in "$pub" -outform DER | _sha)"
+  pem="$(_sha < "$pub")"
+  _want pass trust_key_matches "$pub" "$der" || return 1
+  # publicKeySHA256 is the DER hash, not the PEM file's hash
+  _want fail trust_key_matches "$pub" "$pem" || return 1
+  _want fail trust_key_matches "$pub" "$OTHER_DG" || return 1
+}
+_sha() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum | cut -d' ' -f1; else shasum -a 256 | cut -d' ' -f1; fi
+}
+run_test "checks: trust_key_matches hashes the DER public key, not the PEM file" test_checks_trust_key_matches
+
+test_checks_pods_projection() {
+  local pods="$1/pods.json" out="$1/projected.json"
+  cat > "$pods" <<'JSON'
+{"items":[{"metadata":{"name":"hello-world-1"},"spec":{"containers":[{"name":"app","image":"10.0.0.5:5000/ocm@sha256:x"}],
+  "volumes":[{"name":"kube-api-access","projected":{"sources":[{"serviceAccountToken":{"path":"token"}}]}}]},
+  "status":{"phase":"Running","containerStatuses":[{"name":"app","image":"10.0.0.5:5000/ocm@sha256:x","imageID":"10.0.0.5:5000/ocm@sha256:x","ready":true,"restartCount":0,"state":{}}]}}]}
+JSON
+  _fn pods_projection < "$pods" > "$out" || { echo "  pods_projection refused the PodList" >&2; return 1; }
+  jq -e '.items[0].spec.containers[0].image and .items[0].status.containerStatuses[0].imageID' "$out" >/dev/null \
+    || { echo "  the projection lost the image fields" >&2; return 1; }
+  ! grep -q 'serviceAccountToken\|volumes' "$out" || { echo "  the projection keeps volume or token fields" >&2; return 1; }
+}
+run_test "checks: pods_projection keeps the image fields and drops volumes and service account tokens" test_checks_pods_projection
+
+test_checks_refusal_matches() {
+  local log="$1/verify.log"
+  echo "check-package: step 2 failed: signature does not verify with PRODUCT_KEY" > "$log"
+  _want pass refusal_matches "$log" "step 2" "does not verify with PRODUCT_KEY" || return 1
+  _want fail refusal_matches "$log" "step 4" "does not verify with PRODUCT_KEY" || return 1
+  _want fail refusal_matches "$log" "step 2" "digest mismatch" || return 1
+}
+run_test "checks: refusal_matches needs the named step and the named reason" test_checks_refusal_matches
+
+test_checks_egress_blocked() {
+  _want pass egress_blocked 28 || return 1
+  _want fail egress_blocked 6 || return 1
+  _want fail egress_blocked 35 || return 1
+  _want fail egress_blocked 127 || return 1
+  _want fail egress_blocked 0 || return 1
+}
+run_test "checks: egress_blocked accepts only a timeout (curl 28)" test_checks_egress_blocked
+
+test_checks_capture_readable() {
+  local f="$1/cap.pcap"
+  _want fail capture_readable "$f" || return 1
+  head -c 23 /dev/zero > "$f"
+  _want fail capture_readable "$f" || return 1
+  head -c 24 /dev/zero > "$f"
+  _want pass capture_readable "$f" || return 1
+}
+run_test "checks: capture_readable needs the 24-byte pcap header, and a missing file fails" test_checks_capture_readable
+
+test_checks_no_external_packets() {
+  : > "$1/day1.txt"
+  _want pass no_external_packets "$1/day1.txt" || return 1
+  echo "IP 10.0.0.2 > 8.8.8.8" > "$1/day1.txt"
+  _want fail no_external_packets "$1/day1.txt" || return 1
+}
+run_test "checks: no_external_packets fails on any packet line in the text capture" test_checks_no_external_packets
+
+test_checks_disjoint_ok() {
+  _want pass disjoint_ok 1 1 || return 1
+  _want fail disjoint_ok 0 1 || return 1
+  _want fail disjoint_ok 1 0 || return 1
+}
+run_test "checks: disjoint_ok needs a compared manifest and a control digest" test_checks_disjoint_ok
+
+test_checks_absent_resource_error() {
+  local e="$1/err"
+  echo 'Error from server (NotFound): the server doesn'"'"'t have a resource type "x"' > "$e"
+  _want pass absent_resource_error "$e" || return 1
+  echo 'Error from server (NotFound): the server could not find the requested resource' > "$e"
+  _want pass absent_resource_error "$e" || return 1
+  echo 'Error from server (Forbidden): forbidden' > "$e"
+  _want fail absent_resource_error "$e" || return 1
+  echo 'dial tcp 127.0.0.1:6443: connect: connection refused' > "$e"
+  _want fail absent_resource_error "$e" || return 1
+}
+run_test "checks: absent_resource_error is true only for an unserved kind, never for another error" test_checks_absent_resource_error
+
+test_checks_scan_dir() {
+  local d="$1/scan" s
+  _want fail scan_dir "$d" || return 1
+  mkdir -p "$d"
+  _want fail scan_dir "$d" || return 1
+  echo "ok" > "$d/trace.json"
+  _want pass scan_dir "$d" || return 1
+  for s in "-----BEGIN PRIVATE KEY-----" "client-key-data: abc" "client-certificate-data: abc" \
+    "certificate-authority-data: abc" "token: abc" '"token": "abc"' "Bearer abc" "password=abc" \
+    "dockerconfigjson" '"auth": "abc"' "_auth: abc" "Authorization: abc" "ghp_abcdef" "glpat-abcdef"; do
+    rm -rf "$d"; mkdir -p "$d"
+    printf '%s\n' "$s" > "$d/f.txt"
+    _want fail scan_dir "$d" || { echo "  not caught: $s" >&2; return 1; }
+  done
+}
+run_test "checks: scan_dir refuses a missing or empty folder and each secret pattern" test_checks_scan_dir
+
+test_versions_minimum_checks() {
+  _want_lib() { local w="$1"; shift; local rc=0; _libfn "$@" >/dev/null 2>&1 || rc=$?; if [[ "$w" == pass ]]; then [[ $rc -eq 0 ]]; else [[ $rc -ne 0 ]]; fi; }
+  _want_lib pass version_at_least 0.100.0 0.33.0 || return 1
+  _want_lib fail version_at_least 0.9.0 0.33.0 || return 1
+  _want_lib pass require_tool_version kind 0.33.0 "kind v0.33.0 go1.27.1 darwin/arm64" || return 1
+  _want_lib pass require_tool_version helm 4.3.0 "v4.3.3+g1234abc" || return 1
+  _want_lib pass require_tool_version kubectl 1.37.0 "Client Version: v1.37.4" || return 1
+  _want_lib fail require_tool_version kind 0.33.0 "kind v0.32.0 go1.27.1 linux/amd64" || return 1
+  _want_lib fail require_tool_version kubectl 1.37.0 "Client Version: v1.36.9" || return 1
+  _want_lib fail require_tool_version kind 0.33.0 "no version here" || return 1
+  capture _libfn require_tool_version kind 0.33.0 "kind v0.32.0 go1.27.1 linux/amd64"
+  expect_failure "kind 0.33.0 or later is needed (found 0.32.0)" || return 1
+}
+run_test "versions: the minimum-version checks pass at the minimum and refuse an older tool" test_versions_minimum_checks
+
+# _tool_stubs DIR KIND_VERSION OCM_VERSION: stand-ins for the tools that fixture.sh tools checks, on PATH ahead of the real ones
+_tool_stubs() {
+  mkdir -p "$1/bin"
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$1/bin/docker"
+  printf '#!/usr/bin/env bash\necho "kind v%s go1.27.1 linux/amd64"\n' "$2" > "$1/bin/kind"
+  printf '#!/usr/bin/env bash\necho "v4.3.3+g1234abc"\n' > "$1/bin/helm"
+  printf '#!/usr/bin/env bash\necho "Client Version: v1.37.4"\n' > "$1/bin/kubectl"
+  printf '#!/usr/bin/env bash\nprintf "CLI\\n  Version:  %%s\\n" "%s"\n' "$3" > "$1/bin/ocm"
+  chmod +x "$1/bin/"*
+}
+
+test_fixture_tools_refuses_old_kind_and_ocm() {
+  _tool_stubs "$1" 0.32.0 0.26.0
+  capture env PATH="$1/bin:$PATH" BUILD_DIR="$1" bash "$ROOT/scripts/fixture.sh" tools
+  expect_failure "kind 0.33.0 or later is needed (found 0.32.0)" || return 1
+  _tool_stubs "$1" 0.33.0 0.19.1
+  capture env PATH="$1/bin:$PATH" BUILD_DIR="$1" bash "$ROOT/scripts/fixture.sh" tools
+  expect_failure "the Product requires OCM CLI >= 0.24.0 (found: 0.19.1)" || return 1
+  _tool_stubs "$1" 0.33.0 0.26.0
+  capture env PATH="$1/bin:$PATH" BUILD_DIR="$1" bash "$ROOT/scripts/fixture.sh" tools
+  expect_pass || return 1
+}
+run_test "fixture.sh tools refuses a too-old kind or OCM CLI through PATH stubs, and passes at the minimum" test_fixture_tools_refuses_old_kind_and_ocm
+
+# _env_stubs DIR: kubectl and curl stand-ins for environment.sh observe. RAW_MODE sets what a served-resource read returns.
+_env_stubs() {
+  local rel inner
+  mkdir -p "$1/bin"
+  inner="$(printf '{"version":1,"chart":{"metadata":{"version":"0.26.0"}}}' | gzip -c | base64 | tr -d '\n')"
+  rel="$(printf '%s' "$inner" | base64 | tr -d '\n')"
+  cat > "$1/bin/kubectl" <<EOF
+#!/usr/bin/env bash
+case "\$*" in
+  "version -o json") echo '{"serverVersion":{"gitVersion":"v1.37.0"}}' ;;
+  "get nodes -o json") echo '{"items":[{"metadata":{"name":"n1","uid":"u1"},"status":{"nodeInfo":{"architecture":"arm64"}}}]}' ;;
+  *"auth can-i"*) echo yes ;;
+  *"get secrets"*) echo '{"items":[{"metadata":{"labels":{"status":"deployed","version":"1"}},"data":{"release":"$rel"}}]}' ;;
+  *"get --raw"*)
+    case "\$RAW_MODE" in
+      absent) echo 'Error from server (NotFound): the server doesn'"'"'t have a resource type "x"' >&2; exit 1 ;;
+      *) echo 'Error from server (Forbidden): forbidden' >&2; exit 1 ;;
+    esac ;;
+  *"get namespace hello-world"*) echo 'Error from server (NotFound): namespaces "hello-world" not found' >&2; exit 1 ;;
+  *) echo '{"items":[]}' ;;
+esac
+EOF
+  cat > "$1/bin/curl" <<'EOF'
+#!/usr/bin/env bash
+case "$*" in
+  *-D*) printf 'docker-distribution-api-version: registry/2.0\r\n' ;;
+  *) echo '{"repositories":[]}' ;;
+esac
+EOF
+  chmod +x "$1/bin/"*
+}
+
+test_environment_observe_reads_the_catalog_or_stops() {
+  local c="$PRODUCT_DIR/capability-contract.json" out="$1/state.json"
+  _env_stubs "$1"
+  # a registry that answers the catalog with an error body is not an empty registry
+  printf '#!/usr/bin/env bash\ncase "$*" in *-D*) printf "docker-distribution-api-version: registry/2.0\\r\\n" ;; *) echo %s ;; esac\n' \
+    "'{\"errors\":[{\"code\":\"UNAUTHORIZED\"}]}'" > "$1/bin/curl"
+  capture env PATH="$1/bin:$PATH" REGISTRY=127.0.0.1:5000 RAW_MODE=absent bash "$ROOT/scripts/environment.sh" observe "$out" "$c"
+  expect_failure "cannot read the registry catalog at 127.0.0.1:5000" || return 1
+}
+run_test "environment observe: an error body from the registry catalog stops, it is not read as an empty registry" test_environment_observe_reads_the_catalog_or_stops
+
+test_environment_observe_separates_absence_from_error() {
+  local c="$PRODUCT_DIR/capability-contract.json" out="$1/state.json"
+  _env_stubs "$1"
+  capture env PATH="$1/bin:$PATH" REGISTRY=127.0.0.1:5000 RAW_MODE=absent bash "$ROOT/scripts/environment.sh" observe "$out" "$c"
+  expect_pass || return 1
+  assert_eq "$(jq -c '.facts.servedKinds' "$out")" "[]" "an unserved kind is absent, not an error" || return 1
+  capture env PATH="$1/bin:$PATH" REGISTRY=127.0.0.1:5000 RAW_MODE=other bash "$ROOT/scripts/environment.sh" observe "$1/other.json" "$c"
+  expect_failure "cannot read the served resources" || return 1
+  capture env PATH="$1/bin:$PATH" REGISTRY=127.0.0.1:5000 RAW_MODE=absent bash "$ROOT/scripts/environment.sh" observe "$1/x.json" "$1/missing.json"
+  expect_failure "no capability contract" || return 1
+  jq '.layers.platform.facts.servedKinds = []' "$c" > "$1/empty-kinds.json"
+  capture env PATH="$1/bin:$PATH" REGISTRY=127.0.0.1:5000 RAW_MODE=absent bash "$ROOT/scripts/environment.sh" observe "$1/y.json" "$1/empty-kinds.json"
+  expect_failure "names no served kinds" || return 1
+}
+run_test "environment observe: an unserved kind is absent, any other API error stops, a missing contract stops" test_environment_observe_separates_absence_from_error
+
+# _iso_stubs DIR: sudo runs the command as this user; iptables keeps its rule in DIR/bin/rule; docker answers the network
+# lookup and the probe exit code (CURL_RC); tcpdump writes a pcap header and runs until SIGTERM, or reads the capture
+_iso_stubs() {
+  local s="$1/bin"
+  mkdir -p "$s"
+  printf '#!/usr/bin/env bash\nexec "$@"\n' > "$s/sudo"
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$s/ip"
+  printf '#!/usr/bin/env bash\necho "10.9.9.9 STREAM ghcr.io"\n' > "$s/getent"
+  printf '#!/usr/bin/env bash\nexec "$@"\n' > "$s/setsid"
+  cat > "$s/docker" <<'EOF'
+#!/usr/bin/env bash
+case "$1" in
+  network) echo br-test ;;
+  run) exit "${CURL_RC:-0}" ;;
+esac
+exit 0
+EOF
+  cat > "$s/iptables" <<'EOF'
+#!/usr/bin/env bash
+rule="$(dirname "$0")/rule"
+case " $* " in
+  *" -C "*) [[ -f "$rule" ]]; exit $? ;;
+  *" -D "*) [[ -n "${IPT_STICKY:-}" ]] || rm -f "$rule" ;;
+  *" -I "*) : > "$rule" ;;
+esac
+exit 0
+EOF
+  cat > "$s/tcpdump" <<'EOF'
+#!/usr/bin/env bash
+case " $* " in
+  *" -r "*)
+    [[ -z "${TCPDUMP_READ_FAIL:-}" ]] || { echo "tcpdump: cannot read the capture" >&2; exit 1; }
+    if [[ "$*" == *canary* && -z "${CANARY_EMPTY:-}" ]]; then echo "${CANARY_LINE:-IP 10.0.0.2.40000 > 1.1.1.1.443: Flags [S]}"; fi
+    if [[ "$*" == *day1* && -n "${DAY1_PACKETS:-}" ]]; then echo "IP 10.0.0.2.40000 > 8.8.8.8.443: Flags [S]"; fi
+    exit 0 ;;
+esac
+w=""; prev=""
+for a in "$@"; do [[ "$prev" == -w ]] && w="$a"; prev="$a"; done
+if [[ -z "${NO_PCAP_HEADER:-}" ]]; then
+  printf '\324\303\262\241\002\000\004\000\000\000\000\000\000\000\000\000\377\377\000\000\001\000\000\000' > "$w"
+else
+  : > "$w"
+fi
+[[ -n "${NO_LISTEN:-}" ]] || echo "tcpdump: listening on br-test, link-type EN10MB (Ethernet)" >&2
+trap 'exit 0' TERM INT
+while :; do sleep 0.1; done
+EOF
+  chmod +x "$s/"*
+}
+
+# _iso_isolation DIR ENV... -- SUBCOMMAND: isolation.sh with the stubs first on PATH
+_iso_isolation() {
+  local d="$1"; shift
+  env PATH="$d/bin:$PATH" BUILD_DIR="$d" "$@"
+}
+
+# _iso_capture_running DIR NAME [ENV]: a tcpdump stub is running for capture NAME, as the start step leaves it
+_iso_capture_running() {
+  mkdir -p "$1/egress"
+  # shellcheck disable=SC2086 # ${3:-} is zero or more VAR=value words
+  env ${3:-} bash "$1/bin/tcpdump" -w "$1/egress/$2.pcap" >/dev/null 2>&1 &
+  echo $! > "$1/egress/$2.pid"
+  sleep 0.3
+}
+
+# _iso_day1_stop_setup DIR [ENV]: the state that canary leaves for stop: the bridge, the canary text, and a Day 1 capture running
+_iso_day1_stop_setup() {
+  local e="$1/egress"
+  mkdir -p "$e" "$1/bin"
+  echo br-test > "$e/egress-bridge.txt"
+  echo "IP 10.0.0.2.40000 > 1.1.1.1.443: Flags [S]" > "$e/canary.txt"
+  : > "$e/canary.tcpdump.log"
+  : > "$e/day1.tcpdump.log"
+  : > "$1/bin/rule"
+  _iso_capture_running "$1" day1 "${2:-}"
+}
+
+test_isolation_stop_refuses_an_incomplete_capture() {
+  local d="$1" e="$1/egress"
+  _iso_stubs "$d"
+  _iso_day1_stop_setup "$d"
+  capture _iso_isolation "$d" bash "$ROOT/scripts/isolation.sh" stop
+  expect_pass || return 1
+  assert_contains "$CAPTURE_OUT" "no external packets captured during Day 1" || return 1
+  [[ -s "$d/evidence/egress/canary.txt" && -f "$d/evidence/egress/day1.txt" ]] || { echo "  the evidence copy is missing" >&2; return 1; }
+
+  _iso_day1_stop_setup "$d"; kill -TERM "$(cat "$e/day1.pid")"; wait "$(cat "$e/day1.pid")" 2>/dev/null || true
+  capture _iso_isolation "$d" bash "$ROOT/scripts/isolation.sh" stop
+  expect_failure "stopped before the stop" || return 1
+
+  rm -rf "$d/egress" "$d/bin/rule"; _iso_day1_stop_setup "$d" NO_PCAP_HEADER=1
+  capture _iso_isolation "$d" bash "$ROOT/scripts/isolation.sh" stop
+  expect_failure "missing or has no pcap header" || return 1
+
+  rm -rf "$d/egress" "$d/bin/rule"; _iso_day1_stop_setup "$d"
+  capture _iso_isolation "$d" TCPDUMP_READ_FAIL=1 bash "$ROOT/scripts/isolation.sh" stop
+  expect_failure "cannot read the day1 capture as text" || return 1
+
+  rm -rf "$d/egress" "$d/bin/rule"; _iso_day1_stop_setup "$d"
+  capture _iso_isolation "$d" DAY1_PACKETS=1 bash "$ROOT/scripts/isolation.sh" stop
+  expect_failure "public traffic from the kind network during Day 1" || return 1
+
+  rm -rf "$d/egress" "$d/bin/rule"; _iso_day1_stop_setup "$d"
+  capture _iso_isolation "$d" IPT_STICKY=1 bash "$ROOT/scripts/isolation.sh" stop
+  expect_failure "the egress DROP rule is still in place" || return 1
+  kill -TERM "$(cat "$e/day1.pid")" 2>/dev/null || true
+}
+run_test "isolation stop: a stopped, unreadable, empty-header, unreadable-as-text, packet-bearing or unremoved capture fails" test_isolation_stop_refuses_an_incomplete_capture
+
+test_isolation_canary_and_start_need_the_control_and_the_block() {
+  local d="$1"
+  _iso_stubs "$d"
+  mkdir -p "$d/egress"; echo br-test > "$d/egress/egress-bridge.txt"
+  # start: the control must reach both hosts before the block
+  capture _iso_isolation "$d" CURL_RC=28 bash "$ROOT/scripts/isolation.sh" start
+  expect_failure "control: https://ghcr.io/v2/ is not reachable before the block" || return 1
+  [[ ! -f "$d/bin/rule" ]] || { echo "  the block was installed after a failed control" >&2; return 1; }
+  # start with a reachable control installs the rule and starts the canary capture
+  capture _iso_isolation "$d" CURL_RC=0 bash "$ROOT/scripts/isolation.sh" start
+  expect_pass || return 1
+  [[ -f "$d/bin/rule" ]] || { echo "  no DROP rule after start" >&2; return 1; }
+  kill -TERM "$(cat "$d/egress/canary.pid")" 2>/dev/null || true
+  # canary: a lookup or TLS failure (6) does not prove the block; a timeout (28) does. Each case runs its own canary capture.
+  _iso_capture_running "$d" canary
+  capture _iso_isolation "$d" CURL_RC=6 bash "$ROOT/scripts/isolation.sh" canary
+  expect_failure "expected a timeout (28)" || return 1
+  kill -TERM "$(cat "$d/egress/canary.pid")" 2>/dev/null || true
+  _iso_capture_running "$d" canary CANARY_EMPTY=1
+  capture _iso_isolation "$d" CURL_RC=28 CANARY_EMPTY=1 bash "$ROOT/scripts/isolation.sh" canary
+  expect_failure "does not show 1.1.1.1" || return 1
+  _iso_capture_running "$d" canary
+  capture _iso_isolation "$d" CURL_RC=28 bash "$ROOT/scripts/isolation.sh" canary
+  expect_pass || return 1
+  assert_contains "$CAPTURE_OUT" "canary: both blocked, and 1.1.1.1 is in the capture" || return 1
+  kill -TERM "$(cat "$d/egress/day1.pid")" 2>/dev/null || true
+}
+run_test "isolation start and canary: the control must answer before the block; the canary must time out and show 1.1.1.1" test_isolation_canary_and_start_need_the_control_and_the_block
+
+test_isolation_start_waits_for_the_listener_and_resolves_ghcr_once() {
+  local d="$1"
+  _iso_stubs "$d"
+  mkdir -p "$d/egress"; echo br-test > "$d/egress/egress-bridge.txt"
+  # a capture that never says it listens fails start, and the log says why
+  capture _iso_isolation "$d" CURL_RC=0 NO_LISTEN=1 bash "$ROOT/scripts/isolation.sh" start
+  kill -TERM "$(cat "$d/egress/canary.pid")" 2>/dev/null || true
+  expect_failure "capture canary is not listening" || return 1
+  rm -f "$d/bin/rule" "$d/egress/canary.pid"
+  capture _iso_isolation "$d" CURL_RC=0 bash "$ROOT/scripts/isolation.sh" start
+  expect_pass || return 1
+  assert_eq "$(cat "$d/egress/ghcr-ip.txt")" "10.9.9.9" "ghcr.io is resolved once, before the block" || return 1
+  kill -TERM "$(cat "$d/egress/canary.pid")" 2>/dev/null || true
+}
+run_test "isolation start: the capture must say it listens, and ghcr.io is resolved once before the block" test_isolation_start_waits_for_the_listener_and_resolves_ghcr_once
+
+test_isolation_canary_needs_1111_as_the_destination() {
+  local d="$1"
+  _iso_stubs "$d"
+  mkdir -p "$d/egress"; echo br-test > "$d/egress/egress-bridge.txt"
+  # 11.1.1.1 contains 1.1.1.1 as text; only the destination 1.1.1.1 proves the canary reached the public resolver
+  _iso_capture_running "$d" canary
+  capture _iso_isolation "$d" CURL_RC=28 CANARY_LINE="IP 10.0.0.2.40000 > 11.1.1.1.443: Flags [S]" bash "$ROOT/scripts/isolation.sh" canary
+  expect_failure "does not show 1.1.1.1" || return 1
+  kill -TERM "$(cat "$d/egress/day1.pid" 2>/dev/null)" 2>/dev/null || true
+}
+run_test "isolation canary: the capture must show the destination 1.1.1.1, not a longer address that contains it" test_isolation_canary_needs_1111_as_the_destination
+
+test_isolation_stop_keeps_the_canary_text_when_day1_never_started() {
+  local d="$1" e="$1/egress"
+  _iso_stubs "$d"
+  mkdir -p "$e"; echo br-test > "$e/egress-bridge.txt"
+  echo "IP 10.0.0.2.40000 > 1.1.1.1.443: Flags [S]" > "$e/canary.txt"; : > "$e/canary.tcpdump.log"
+  : > "$d/bin/rule"
+  capture _iso_isolation "$d" bash "$ROOT/scripts/isolation.sh" stop
+  expect_failure "no capture day1 was started" || return 1
+  [[ -s "$d/evidence/egress/canary.txt" ]] || { echo "  the canary text was not kept as evidence" >&2; return 1; }
+  [[ ! -f "$d/bin/rule" ]] || { echo "  the DROP rule is still in place" >&2; return 1; }
+}
+run_test "isolation stop: the canary text is kept as evidence even when the Day 1 capture never started" test_isolation_stop_keeps_the_canary_text_when_day1_never_started
+
+test_isolation_sums_covers_the_evidence() {
+  local ev="$1/evidence"
+  capture env BUILD_DIR="$1" bash "$ROOT/scripts/isolation.sh" sums
+  expect_failure "no evidence to sum" || return 1
+  mkdir -p "$ev/egress"; echo a > "$ev/a.txt"; echo b > "$ev/egress/b.txt"
+  capture env BUILD_DIR="$1" bash "$ROOT/scripts/isolation.sh" sums
+  expect_pass || return 1
+  grep -q '  ./a.txt$' "$ev/SHA256SUMS" || { echo "  a.txt is not summed" >&2; return 1; }
+  grep -q '  ./egress/b.txt$' "$ev/SHA256SUMS" || { echo "  egress/b.txt is not summed" >&2; return 1; }
+  ! grep -q 'SHA256SUMS$' "$ev/SHA256SUMS" || { echo "  SHA256SUMS sums itself" >&2; return 1; }
+}
+run_test "isolation sums: SHA256SUMS covers every evidence file and refuses an empty folder" test_isolation_sums_covers_the_evidence
+
+test_fixture_disjoint_needs_a_compared_manifest() {
+  local d="$1" tmp="$1/tmp"
+  mkdir -p "$d/package/ctf/blobs" "$d/check" "$d/fixture/bootstrap-bundle/images" "$tmp/blobs/sha256"
+  echo "$DG" > "$d/package/ctf/blobs/sha256.control"
+  printf '{"component":{"resources":[{"name":"hello-world-image","digest":{"value":"%s"}}]}}\n' "$DG" > "$d/check/application.json"
+  echo "not a manifest" > "$tmp/blobs/sha256/x"
+  tar -cf "$d/fixture/bootstrap-bundle/images/x.tar" -C "$tmp" blobs
+  capture env BUILD_DIR="$d" bash "$ROOT/scripts/fixture.sh" disjoint
+  expect_failure "cannot be trusted: 0 manifests and configs compared" || return 1
+  printf '{"mediaType":"application/vnd.oci.image.manifest.v1+json"}\n' > "$tmp/blobs/sha256/m"
+  tar -cf "$d/fixture/bootstrap-bundle/images/x.tar" -C "$tmp" blobs
+  capture env BUILD_DIR="$d" bash "$ROOT/scripts/fixture.sh" disjoint
+  expect_pass || return 1
+  assert_contains "$CAPTURE_OUT" "control: 1 application digest(s) found" || return 1
+}
+run_test "fixture disjoint: zero compared manifests fails; a compared manifest and the control pass" test_fixture_disjoint_needs_a_compared_manifest
+
+# ---- day1.sh accept and import on a copied tree, with canned cluster answers (STUB_* files), a gate stub that writes the
+# application the release signs, and an ocm stub that answers the signed digest of the registry Product.
+DAY1_APP_DIGEST="a8fb18930226142341addf4d27fec1a9960d21391d1240e3ece1a2b694624ec8"
+DAY1_PRODUCT_DIGEST="a382b7d6f8fa685f162aded4457d05a118ab32c6fb479f7ed90e5afae62fd943"
+
+# _day1_setup DIR: the copied tree under DIR/root, the release record, and the stubs on PATH. Exports the day1 environment.
+_day1_setup() {
+  local d="$1" root="$1/root"
+  mkdir -p "$root" "$d/state" "$d/evidence" "$d/package" "$d/release" "$d/check"
+  cp -R "$ROOT/scripts" "$ROOT/product" "$ROOT/trust" "$root/"
+  printf '%s\n' "$DAY1_PRODUCT_DIGEST" > "$d/release/PRODUCT_DIGEST"
+  printf '1.0.0-dev\n' > "$d/release/PRODUCT_VERSION"
+  printf 'not a key: the stubs do not read it\n' > "$d/release/product-public-key.pem"
+  printf '{"deployed":true,"nodeArchitecture":"arm64"}\n' > "$d/state/deploy.json"
+  printf '{}\n' > "$d/state/import.json"
+  printf '[{"signatures":[{"name":"default","digest":{"value":"%s"}}]}]\n' "$DAY1_PRODUCT_DIGEST" > "$d/signed-ok.json"
+  cat > "$root/scripts/check-package.sh" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p "\$CHECK_OUT"
+cp "$root/product/capability-contract.json" "\$CHECK_OUT/capability-contract.json"
+echo '{"component":{"name":"github.com/lioramilbaum/product","version":"1.0.0-dev","labels":[],"resources":[]}}' > "\$CHECK_OUT/product.json"
+echo '{"component":{"name":"github.com/lioramilbaum/application","version":"0.1.0","resources":[{"name":"hello-world-image","type":"ociImage","extraIdentity":{"architecture":"arm64"},"digest":{"value":"$DAY1_APP_DIGEST"}}]}}' > "\$CHECK_OUT/application.json"
+echo 'ctf::/none' > "\$CHECK_OUT/product-ref"
+echo "$DAY1_PRODUCT_DIGEST" > "\$CHECK_OUT/product-digest"
+EOF
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$root/scripts/verify-application.sh"
+  _env_stubs "$d"
+  mv "$d/bin/kubectl" "$d/bin/kubectl-base"
+  cat > "$d/bin/kubectl" <<'EOF'
+#!/usr/bin/env bash
+case "$*" in
+  *"-n hello-world get pods"*) cat "$STUB_PODS" ;;
+  *"get component application"*) printf '%s' "$STUB_COMPONENT" ;;
+  *"-n ocm-k8s-toolkit-system logs"*) cat "$STUB_CTRL" ;;
+  *) exec "$(dirname "$0")/kubectl-base" "$@" ;;
+esac
+EOF
+  cat > "$d/bin/ocm" <<'EOF'
+#!/usr/bin/env bash
+case "$*" in
+  *"version"*) printf 'CLI\n  Version:  0.26.0\n' ;;
+  *"verify cv"*|*"transfer cv"*) exit 0 ;;
+  *"--recursive"*) echo '[]' ;;
+  *"get cv"*) cat "$STUB_SIGNED" ;;
+esac
+EOF
+  chmod +x "$d/bin/"*
+  # shellcheck disable=SC2031 # BUILD_DIR is this test's own folder, set by run_test in the subshell that runs the test
+  export PATH="$d/bin:$PATH" BUILD_DIR="$d" REGISTRY=127.0.0.1:5000 EVIDENCE="$d/evidence" PACKAGE_DIR="$d/package"
+  export RELEASE_DIR="$d/release" RAW_MODE=absent STUB_SIGNED="$d/signed-ok.json" KUBECONFIG="$d/kubeconfig"
+  export STUB_PODS="$d/pods-ok.json" STUB_COMPONENT="$APPLICATION_DIGEST" STUB_CTRL="$d/ctrl-ok.log"
+  printf '%s\n' '{"msg":"verified signature","Component":{"name":"application"}}' \
+    '{"msg":"verified signature","Resource":{"name":"hello-world-rgd"}}' > "$d/ctrl-ok.log"
+  _day1_pods "$d/pods-ok.json" "127.0.0.1:5000/ocm/hello@sha256:$DAY1_APP_DIGEST" "127.0.0.1:5000/ocm/hello@sha256:$DAY1_APP_DIGEST"
+  bash "$root/scripts/environment.sh" observe "$d/state/baseline.json" "$root/product/capability-contract.json" >/dev/null
+}
+
+# _day1_pods FILE IMAGE IMAGE_ID: a pod list with one hello-world container, with the volumes a real pod has
+_day1_pods() {
+  printf '%s\n' "{\"items\":[{\"metadata\":{\"name\":\"hello-1\"},\"spec\":{\"containers\":[{\"name\":\"app\",\"image\":\"$2\"}],
+    \"volumes\":[{\"name\":\"kube-api-access\",\"projected\":{\"sources\":[{\"serviceAccountToken\":{\"path\":\"token\"}}]}}]},
+    \"status\":{\"phase\":\"Running\",\"containerStatuses\":[{\"name\":\"app\",\"image\":\"$2\",\"imageID\":\"$3\",\"ready\":true}]}}]}" > "$1"
+}
+
+test_accept_checks_pod_image_component_and_controller() {
+  _day1_setup "$1"
+  local d="$1" ctrl_missing="$1/ctrl-missing.log"
+  local bad_registry="$1/pods-registry.json" bad_id="$1/pods-id.json" no_pods="$1/pods-none.json"
+  _day1_pods "$bad_registry" "other.example:5000/ocm/hello@sha256:$DAY1_APP_DIGEST" "127.0.0.1:5000/ocm/hello@sha256:$DAY1_APP_DIGEST"
+  _day1_pods "$bad_id" "127.0.0.1:5000/ocm/hello@sha256:$DAY1_APP_DIGEST" "127.0.0.1:5000/ocm/hello@sha256:$ZEROS"
+  printf '{"items":[]}\n' > "$no_pods"
+  head -n 1 "$d/ctrl-ok.log" > "$ctrl_missing"
+  capture bash "$d/root/scripts/day1.sh" accept
+  expect_pass || return 1
+  assert_contains "$CAPTURE_OUT" "accept passed: 127.0.0.1:5000/ocm/hello@sha256:$DAY1_APP_DIGEST" || return 1
+  export STUB_PODS="$bad_registry"
+  capture bash "$d/root/scripts/day1.sh" accept
+  expect_failure "no pod runs sha256:$DAY1_APP_DIGEST from 127.0.0.1:5000 with that imageID" || return 1
+  export STUB_PODS="$bad_id"
+  capture bash "$d/root/scripts/day1.sh" accept
+  expect_failure "no pod runs sha256:$DAY1_APP_DIGEST from 127.0.0.1:5000 with that imageID" || return 1
+  export STUB_PODS="$no_pods"
+  capture bash "$d/root/scripts/day1.sh" accept
+  expect_failure "no hello-world pod is running" || return 1
+  export STUB_PODS="$d/pods-ok.json" STUB_COMPONENT="$ZEROS"
+  capture bash "$d/root/scripts/day1.sh" accept
+  expect_failure "component/application reports $ZEROS" || return 1
+  export STUB_COMPONENT="$APPLICATION_DIGEST" STUB_CTRL="$ctrl_missing"
+  capture bash "$d/root/scripts/day1.sh" accept
+  expect_failure "the controller logged no verified signature for the application Component and the hello-world-rgd Resource" || return 1
+}
+run_test "accept: the pod image must come from this registry at the signed digest with that imageID; the component and the controller log must agree" test_accept_checks_pod_image_component_and_controller
+
+test_import_checks_the_registry_product_digest() {
+  _day1_setup "$1"
+  printf '[{"signatures":[{"name":"default","digest":{"value":"%s"}}]}]\n' "$ZEROS" > "$1/signed-wrong.json"
+  export STUB_SIGNED="$1/signed-wrong.json"
+  capture bash "$1/root/scripts/day1.sh" import
+  expect_failure "the registry Product's signed digest ($ZEROS) is not the release digest $DAY1_PRODUCT_DIGEST" || return 1
+  export STUB_SIGNED="$1/signed-ok.json"
+  capture bash "$1/root/scripts/day1.sh" import
+  expect_pass || return 1
+  assert_contains "$CAPTURE_OUT" "import verified" || return 1
+}
+run_test "import: the registry Product's signed digest must equal the release digest" test_import_checks_the_registry_product_digest
+
+# _neg_setup DIR: the fixture target, the release record and the package that the negative run reads, a docker stand-in that
+# answers each day1 step from canned text (REFUSAL_DIR/<case>; the control passes), and tampered packages whose recorded
+# digests match, so that none is cut again
+_neg_setup() {
+  local d="$1" m src tam
+  mkdir -p "$d/bin" "$d/fixture/cluster" "$d/release" "$d/package/ctf" "$d/refusal"
+  printf 'x\n' > "$d/fixture/cluster/kubeconfig.internal"
+  printf '127.0.0.1:5000\n' > "$d/fixture/cluster/registry"
+  printf '%s\n' "$DAY1_PRODUCT_DIGEST" > "$d/release/PRODUCT_DIGEST"
+  printf '{"source":"index"}\n' > "$d/package/ctf/artifact-index.json"
+  cat > "$d/bin/docker" <<'EOF'
+#!/usr/bin/env bash
+[[ "$1" == run ]] || exit 0
+args="$*"
+mode="$(printf '%s' "$args" | grep -o 'negative/[a-z-]*:/work/evidence' | sed 's#^negative/##; s#:/work/evidence$##')"
+if [[ "$mode" == control ]]; then echo "check-package: gate passed"; exit 0; fi
+if [[ "$args" == *" assert-clean"* ]]; then echo "target clean"; exit "${CLEAN_RC:-0}"; fi
+cat "$REFUSAL_DIR/$mode"
+exit 1
+EOF
+  chmod +x "$d/bin/docker"
+  printf 'check-package: step 2 failed: does not verify with PRODUCT_KEY\n' > "$d/refusal/signature"
+  printf 'check-package: step 5 failed: the pinned release is not the one signed\n' > "$d/refusal/reference-resigned"
+  printf 'check-package: step 5 failed: the application in the package does not verify\n' > "$d/refusal/missing"
+  printf 'check-package: step 4 failed: resources are not local blobs\n' > "$d/refusal/external"
+  src="$(sha256 "$d/package/ctf/artifact-index.json")"
+  for m in signature reference-resigned missing external; do
+    mkdir -p "$d/day1-negative/$m/package/ctf"
+    printf '{"tampered":"%s"}\n' "$m" > "$d/day1-negative/$m/package/ctf/artifact-index.json"
+    tam="$(sha256 "$d/day1-negative/$m/package/ctf/artifact-index.json")"
+    printf 'source %s\ntampered %s\n' "$src" "$tam" > "$d/day1-negative/$m/package.sha256"
+  done
+}
+
+# _neg_run DIR: isolated.sh negative against the stand-in, the refusals of DIR/refusal
+_neg_run() {
+  capture env PATH="$1/bin:$PATH" BUILD_DIR="$1" REFUSAL_DIR="$1/refusal" bash "$ROOT/scripts/isolated.sh" negative
+}
+
+test_negative_names_each_refusal_and_its_step() {
+  _neg_setup "$1"
+  _neg_run "$1"
+  expect_pass || return 1
+  assert_contains "$CAPTURE_OUT" "four tampered packages were refused" || return 1
+  # a refusal at another step, or with another reason, is not the case's refusal
+  printf 'check-package: step 4 failed: does not verify with PRODUCT_KEY\n' > "$1/refusal/signature"
+  _neg_run "$1"
+  expect_failure "signature: refused, but not at 'step 2' with 'does not verify with PRODUCT_KEY'" || return 1
+  printf 'check-package: step 2 failed: does not verify with PRODUCT_KEY\n' > "$1/refusal/signature"
+  printf 'check-package: step 5 failed: something else\n' > "$1/refusal/missing"
+  _neg_run "$1"
+  expect_failure "missing: refused, but not at 'step 5' with 'the application in the package does not verify'" || return 1
+  printf 'check-package: step 5 failed: the application in the package does not verify\n' > "$1/refusal/missing"
+  # the target must be clean after each refusal
+  capture env PATH="$1/bin:$PATH" BUILD_DIR="$1" REFUSAL_DIR="$1/refusal" CLEAN_RC=1 bash "$ROOT/scripts/isolated.sh" negative
+  expect_failure "the target is not clean after the refusal" || return 1
+  # a tampered package that no longer matches its recorded digests is cut again, which needs the signing key
+  printf 'changed\n' >> "$1/day1-negative/external/package/ctf/artifact-index.json"
+  _neg_run "$1"
+  expect_failure "no tampered package, and no signing key to make one" || return 1
+}
+run_test "isolated negative: each case is refused at its step with its reason, the target stays clean, and a stale package is not reused" test_negative_names_each_refusal_and_its_step
+
+# _record_setup DIR: an evidence folder of a run with its fixture record, as run leaves it
+_record_setup() {
+  local d="$1" evid="$1/evidence/run"
+  mkdir -p "$evid/fixture-record" "$d/fixture/cluster"
+  printf 'x\n' > "$d/fixture/cluster/kubeconfig.internal"
+  printf '127.0.0.1:5000\n' > "$d/fixture/cluster/registry"
+  printf 'verified\n' > "$evid/verify.log"
+  printf '%s\n' "127.0.0.1:5000 172.20.0.5 - - \"GET /v2/ocm/hello/manifests/sha256:$DAY1_APP_DIGEST HTTP/1.1\" 200 1234 \"\" \"containerd/2.0.4\"" \
+    > "$evid/fixture-record/registry.log"
+}
+
+test_check_run_record_needs_the_node_pull_and_no_docker_pull_or_secret() {
+  _record_setup "$1"
+  local evid="$1/evidence/run" rec="$1/evidence/run/fixture-record"
+  _check_record() { capture env BUILD_DIR="$1" bash "$ROOT/scripts/isolated.sh" check-run-record "$evid" "$rec" "$2"; }
+  _check_record "$1" "$DAY1_APP_DIGEST"
+  expect_pass || return 1
+  # the node's pull is the containerd GET of the digest; a registry write by the import does not count
+  printf '%s\n' "127.0.0.1:5000 - - \"PUT /v2/ocm/hello/manifests/sha256:$DAY1_APP_DIGEST HTTP/1.1\" 201 0 \"\" \"ocm/0.26.0\"" \
+    > "$rec/registry.log"
+  _check_record "$1" "$DAY1_APP_DIGEST"
+  expect_failure "the node did not pull sha256:$DAY1_APP_DIGEST" || return 1
+  printf '%s\n' "127.0.0.1:5000 - - \"GET /v2/ocm/hello/manifests/sha256:$DAY1_APP_DIGEST HTTP/1.1\" 200 1234 \"\" \"containerd/2.0.4\"" \
+    > "$rec/registry.log"
+  _check_record "$1" "$ZEROS"
+  expect_failure "the node did not pull sha256:$ZEROS" || return 1
+  # a Docker pull during Day 1 fails the run
+  printf 'pull of ocm/hello\n' > "$rec/docker-pulls.txt"
+  _check_record "$1" "$DAY1_APP_DIGEST"
+  expect_failure "Docker pull events during Day 1" || return 1
+  rm -f "$rec/docker-pulls.txt"
+  # a private key in the evidence fails the run
+  printf -- '-----BEGIN PRIVATE KEY-----\n' > "$evid/leak.txt"
+  _check_record "$1" "$DAY1_APP_DIGEST"
+  expect_failure "the evidence of the run is not clean" || return 1
+}
+run_test "isolated check-run-record: the node pull by digest passes; an import write, another digest, a Docker pull or a key in the evidence fail" test_check_run_record_needs_the_node_pull_and_no_docker_pull_or_secret
+
+# _body FILE NAME: the body of a shell function in FILE, without its comment lines, for the structure checks below
+_body() {
+  awk -v n="$2" '$0 ~ "^"n"\\(\\) \\{" {p=1} p {print} p && /^}/ {exit}' "$1" | grep -v '^[[:space:]]*#' || true
+}
+_calls() {
+  local body
+  body="$(_body "$ROOT/scripts/$1" "$2")"
+  [[ -n "$body" ]] || { echo "  $1 has no function $2" >&2; return 1; }
+  grep -qF -- "$3" <<< "$body" || { echo "  $2 in $1 does not make the decision '$3'" >&2; return 1; }
+}
+# _decides FILE FUNCTION PATTERN: the call PATTERN in FUNCTION stops on failure, a die within the next two lines
+_decides() {
+  local body
+  body="$(_body "$ROOT/scripts/$1" "$2")"
+  [[ -n "$body" ]] || { echo "  $1 has no function $2" >&2; return 1; }
+  local ctx
+  ctx="$(grep -A2 -F -- "$3" <<< "$body" || true)"
+  [[ "$ctx" == *die* ]] || { echo "  $2 in $1 does not stop when '$3' fails" >&2; return 1; }
+}
+# shellcheck disable=SC2016 # the patterns are source text that is searched for, not expanded
+test_call_sites_make_the_decisions() {
+  # accept, negative, run's evidence checks and the pod and log checks are behaviour tests now; the run tail is not run here
+  _decides day1.sh _verify_registry 'product_digest_matches "$signed" "$PRODUCT_DIGEST"' || return 1
+  _decides day1.sh _require_trust_key 'trust_key_matches "$TRUST_PUBLIC_KEY" "$APPLICATION_KEY_SHA256"' || return 1
+  _calls day1.sh deploy 'productDigest' || return 1
+  _calls isolated.sh run 'check_run_record "$evid" "$rec" "$digest"' || return 1
+  _decides isolation.sh canary 'egress_blocked "$rc"' || return 1
+  _decides isolation.sh _stop_capture 'capture_readable "$EGRESS/$name.pcap"' || return 1
+  _decides isolation.sh stop 'no_external_packets "$EGRESS/day1.txt"' || return 1
+  _calls environment.sh _served_resource absent_resource_error || return 1
+  _calls environment.sh check OBSERVED_FACTS || return 1
+  _decides fixture.sh disjoint 'disjoint_ok "$compared" "$known"' || return 1
+  _calls fixture.sh tools 'require_tool_version kind' || return 1
+}
+run_test "call sites: each deciding function is called where the decision is made" test_call_sites_make_the_decisions
 
 if [[ $((PASS + FAIL + SKIP)) -eq 0 ]]; then
   echo "no test ran${TEST_ONLY:+: TEST_ONLY=$TEST_ONLY matches no test name}" >&2
