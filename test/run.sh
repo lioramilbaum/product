@@ -506,6 +506,8 @@ test_json_blob_with_two_documents_fails_step4() {
   cp -R "$GOLDEN_DIR/package" "$1/two"
   local d
   d="$(jq -r '[.artifacts[] | select(.tag | not) | .digest] | first' "$1/two/ctf/artifact-index.json")"
+  # ocm writes blobs read-only
+  chmod u+w "$1/two/ctf/blobs/${d/:/.}"
   printf '{}\n{}\n' >> "$1/two/ctf/blobs/${d/:/.}"
   _check "$1/two" "$GOLDEN_DIR/keys/public.pem" "$1/check-two"
   expect_failure "step 4 failed" "is not exactly one JSON document" || return 1
