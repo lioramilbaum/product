@@ -1,0 +1,4 @@
+{
+  "name": "ocm-product",
+  "build": { "dockerfile": "Dockerfile" }
+}

@@ -1,0 +1,4 @@
+# Generated output and throwaway signing keys. trust/*.pem holds public keys and is committed.
+build/
+*private*.pem
+*.key

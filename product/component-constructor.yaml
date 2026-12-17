@@ -1,0 +1,26 @@
+# Product component: references the released application by name, version and normalised digest, and carries the
+# target environment capability contract. ocm add cv checks the reference digest against the resolved application.
+name: github.com/lioramilbaum/product
+version: ${PRODUCT_VERSION}
+provider:
+  name: github.com/lioramilbaum
+labels:
+  - name: git.lioramilbaum.github.com/commit
+    signing: true
+    value: "${SOURCE_COMMIT}"
+componentReferences:
+  - name: application
+    componentName: github.com/lioramilbaum/application
+    version: ${APPLICATION_VERSION}
+    digest:
+      hashAlgorithm: SHA-256
+      normalisationAlgorithm: jsonNormalisation/v4alpha3
+      value: "${APPLICATION_DIGEST}"
+resources:
+  - name: capability-contract
+    type: configData
+    version: ${PRODUCT_VERSION}
+    input:
+      type: File/v1
+      path: ./capability-contract.json
+      mediaType: application/json

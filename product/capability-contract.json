@@ -1,0 +1,55 @@
+{
+  "kind": "TargetEnvironmentCapabilityContract",
+  "layers": {
+    "infrastructure": {
+      "version": "1.0.0",
+      "versionSource": "declared",
+      "facts": {
+        "nodeArchitectures": ["amd64", "arm64"]
+      }
+    },
+    "platform": {
+      "version": "1.0.0",
+      "versionSource": "declared",
+      "facts": {
+        "kubernetes": "v1.37.0",
+        "registryAPI": "v2",
+        "ocmControllerChart": "0.26.0",
+        "kro": "v0.10.0",
+        "flux": "v2.10.2",
+        "servedKinds": [
+          "delivery.ocm.software/v1alpha1 Repository",
+          "delivery.ocm.software/v1alpha1 Component",
+          "delivery.ocm.software/v1alpha1 Resource",
+          "delivery.ocm.software/v1alpha1 NamespacedDeployer",
+          "kro.run/v1alpha1 ResourceGraphDefinition",
+          "source.toolkit.fluxcd.io/v1 OCIRepository",
+          "kustomize.toolkit.fluxcd.io/v1 Kustomization"
+        ],
+        "rgdReaderRBAC": "kro.run/resourcegraphdefinitions:get,list,watch"
+      }
+    }
+  },
+  "dependencies": [
+    {"name": "hello-world-image", "resolution": "package"},
+    {"name": "hello-world-kustomize", "resolution": "package"},
+    {"name": "hello-world-rgd", "resolution": "package"},
+    {"name": "hello-world-deploy", "resolution": "package"},
+    {"name": "hello-world-instance", "resolution": "package"},
+    {"name": "amd64", "resolution": "capability", "layer": "infrastructure", "fact": "nodeArchitectures", "value": "amd64"},
+    {"name": "arm64", "resolution": "capability", "layer": "infrastructure", "fact": "nodeArchitectures", "value": "arm64"},
+    {"name": "kubernetes", "resolution": "capability", "layer": "platform", "fact": "kubernetes", "value": "v1.37.0"},
+    {"name": "registry", "resolution": "capability", "layer": "platform", "fact": "registryAPI", "value": "v2"},
+    {"name": "ocm-controller", "resolution": "capability", "layer": "platform", "fact": "ocmControllerChart", "value": "0.26.0"},
+    {"name": "kro", "resolution": "capability", "layer": "platform", "fact": "kro", "value": "v0.10.0"},
+    {"name": "flux", "resolution": "capability", "layer": "platform", "fact": "flux", "value": "v2.10.2"},
+    {"name": "ocm-repository-api", "resolution": "capability", "layer": "platform", "fact": "servedKinds", "value": "delivery.ocm.software/v1alpha1 Repository"},
+    {"name": "ocm-component-api", "resolution": "capability", "layer": "platform", "fact": "servedKinds", "value": "delivery.ocm.software/v1alpha1 Component"},
+    {"name": "ocm-resource-api", "resolution": "capability", "layer": "platform", "fact": "servedKinds", "value": "delivery.ocm.software/v1alpha1 Resource"},
+    {"name": "ocm-deployer-api", "resolution": "capability", "layer": "platform", "fact": "servedKinds", "value": "delivery.ocm.software/v1alpha1 NamespacedDeployer"},
+    {"name": "kro-rgd-api", "resolution": "capability", "layer": "platform", "fact": "servedKinds", "value": "kro.run/v1alpha1 ResourceGraphDefinition"},
+    {"name": "flux-ocirepository-api", "resolution": "capability", "layer": "platform", "fact": "servedKinds", "value": "source.toolkit.fluxcd.io/v1 OCIRepository"},
+    {"name": "flux-kustomization-api", "resolution": "capability", "layer": "platform", "fact": "servedKinds", "value": "kustomize.toolkit.fluxcd.io/v1 Kustomization"},
+    {"name": "ocm-rgd-rbac", "resolution": "capability", "layer": "platform", "fact": "rgdReaderRBAC", "value": "kro.run/resourcegraphdefinitions:get,list,watch"}
+  ]
+}

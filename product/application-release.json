@@ -1,0 +1,199 @@
+{
+  "component": "github.com/lioramilbaum/application",
+  "version": "0.1.0",
+  "repository": "oci::ghcr.io/lioramilbaum/ocm",
+  "normalisedReference": "oci::ghcr.io/lioramilbaum/ocm//github.com/lioramilbaum/application:0.1.0@jsonNormalisation.v4alpha3+sha256:4ae6fe6acaabff2d467ae31da79c7ba782d277fe47e3c397aaf741956e0eb017",
+  "ociReference": "oci::ghcr.io/lioramilbaum/ocm//github.com/lioramilbaum/application:0.1.0@sha256:9049f3e559fd2adc97cb0b2697a87fcd14c60c637f533fc8dc1b1eee1edc60b6",
+  "componentDigest": {
+    "value": "4ae6fe6acaabff2d467ae31da79c7ba782d277fe47e3c397aaf741956e0eb017",
+    "hashAlgorithm": "SHA-256",
+    "normalisationAlgorithm": "jsonNormalisation/v4alpha3"
+  },
+  "source": {
+    "repository": "https://github.com/lioramilbaum/application",
+    "commit": "a3498061435f66afc5943d63d24e0dd5805708a7"
+  },
+  "publicKeySHA256": "b87186716a3798d64045c43d921c3ebbe3919fbcb4d41ed66ce0ea606f1b2815",
+  "signatures": [
+    "default",
+    "sigstore"
+  ],
+  "resources": [
+    {
+      "identity": {
+        "name": "hello-world-image",
+        "architecture": "amd64"
+      },
+      "type": "ociImage",
+      "digest": {
+        "hashAlgorithm": "SHA-256",
+        "normalisationAlgorithm": "ociArtifactDigest/v1",
+        "value": "fce2b71d84902b403d4049ba71a7d04131a6f22e9d3229bca6bbd9e9bb367b3e"
+      },
+      "access": {
+        "imageReference": "ghcr.io/lioramilbaum/ocm/library/nginx:1.31-alpine-amd64@sha256:fce2b71d84902b403d4049ba71a7d04131a6f22e9d3229bca6bbd9e9bb367b3e",
+        "type": "ociArtifact/v1"
+      }
+    },
+    {
+      "identity": {
+        "name": "hello-world-image",
+        "architecture": "arm64"
+      },
+      "type": "ociImage",
+      "digest": {
+        "hashAlgorithm": "SHA-256",
+        "normalisationAlgorithm": "ociArtifactDigest/v1",
+        "value": "a8fb18930226142341addf4d27fec1a9960d21391d1240e3ece1a2b694624ec8"
+      },
+      "access": {
+        "imageReference": "ghcr.io/lioramilbaum/ocm/library/nginx:1.31-alpine-arm64@sha256:a8fb18930226142341addf4d27fec1a9960d21391d1240e3ece1a2b694624ec8",
+        "type": "ociArtifact/v1"
+      }
+    },
+    {
+      "identity": {
+        "name": "hello-world-manifests"
+      },
+      "type": "blob",
+      "digest": {
+        "hashAlgorithm": "SHA-256",
+        "normalisationAlgorithm": "genericBlobDigest/v1",
+        "value": "d78cd2e2e9a334c6a77a51fbaecf36efd24dab8a155387f9939504774695784f"
+      },
+      "access": {
+        "localReference": "sha256:d78cd2e2e9a334c6a77a51fbaecf36efd24dab8a155387f9939504774695784f",
+        "mediaType": "application/yaml",
+        "type": "LocalBlob/v1"
+      }
+    },
+    {
+      "identity": {
+        "name": "hello-world-localization"
+      },
+      "type": "localizationConfig",
+      "digest": {
+        "hashAlgorithm": "SHA-256",
+        "normalisationAlgorithm": "genericBlobDigest/v1",
+        "value": "a5b736b0c1a3d772c04d4798c60afbe48e37dc98d64a5e8a229f688e9baa1f8f"
+      },
+      "access": {
+        "localReference": "sha256:a5b736b0c1a3d772c04d4798c60afbe48e37dc98d64a5e8a229f688e9baa1f8f",
+        "mediaType": "application/json",
+        "type": "LocalBlob/v1"
+      }
+    },
+    {
+      "identity": {
+        "name": "hello-world-config"
+      },
+      "type": "configData",
+      "digest": {
+        "hashAlgorithm": "SHA-256",
+        "normalisationAlgorithm": "genericBlobDigest/v1",
+        "value": "5a57d96b2ce6bd50d088020ccf15f71537744c3bfd3d59450a1f8a1f9fb432d4"
+      },
+      "access": {
+        "localReference": "sha256:5a57d96b2ce6bd50d088020ccf15f71537744c3bfd3d59450a1f8a1f9fb432d4",
+        "mediaType": "application/json",
+        "type": "LocalBlob/v1"
+      }
+    },
+    {
+      "identity": {
+        "name": "hello-world-kustomize"
+      },
+      "type": "blob",
+      "digest": {
+        "hashAlgorithm": "SHA-256",
+        "normalisationAlgorithm": "ociArtifactDigest/v1",
+        "value": "a101c1ebb94fe6dfc2ec432855ca4d2466e07b127096bf77ec54d0832c02280c"
+      },
+      "access": {
+        "localReference": "sha256:a101c1ebb94fe6dfc2ec432855ca4d2466e07b127096bf77ec54d0832c02280c",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "type": "LocalBlob/v1"
+      }
+    },
+    {
+      "identity": {
+        "name": "hello-world-rgd"
+      },
+      "type": "blob",
+      "digest": {
+        "hashAlgorithm": "SHA-256",
+        "normalisationAlgorithm": "genericBlobDigest/v1",
+        "value": "008f098de58c49be33704f90233c79d5a5c2d90c9ca1e769ac6b3101948e4ed8"
+      },
+      "access": {
+        "localReference": "sha256:008f098de58c49be33704f90233c79d5a5c2d90c9ca1e769ac6b3101948e4ed8",
+        "mediaType": "application/yaml",
+        "type": "LocalBlob/v1"
+      }
+    },
+    {
+      "identity": {
+        "name": "hello-world-deploy"
+      },
+      "type": "blob",
+      "digest": {
+        "hashAlgorithm": "SHA-256",
+        "normalisationAlgorithm": "genericBlobDigest/v1",
+        "value": "91ab8a03e96d48181ecc6374ac551f633bc8aa0e74e32839682504610047afdc"
+      },
+      "access": {
+        "localReference": "sha256:91ab8a03e96d48181ecc6374ac551f633bc8aa0e74e32839682504610047afdc",
+        "mediaType": "application/yaml",
+        "type": "LocalBlob/v1"
+      }
+    },
+    {
+      "identity": {
+        "name": "hello-world-instance"
+      },
+      "type": "blob",
+      "digest": {
+        "hashAlgorithm": "SHA-256",
+        "normalisationAlgorithm": "genericBlobDigest/v1",
+        "value": "7aef624973a4aa777de896381c80c2378703607866c727eaa3807853fa93239a"
+      },
+      "access": {
+        "localReference": "sha256:7aef624973a4aa777de896381c80c2378703607866c727eaa3807853fa93239a",
+        "mediaType": "application/yaml",
+        "type": "LocalBlob/v1"
+      }
+    },
+    {
+      "identity": {
+        "name": "hello-world-sbom"
+      },
+      "type": "sbom",
+      "digest": {
+        "hashAlgorithm": "SHA-256",
+        "normalisationAlgorithm": "genericBlobDigest/v1",
+        "value": "6fde2243303ee1395e55b378432d675d9246a7dd2f69a5e2a5f3c7f75e19206e"
+      },
+      "access": {
+        "localReference": "sha256:6fde2243303ee1395e55b378432d675d9246a7dd2f69a5e2a5f3c7f75e19206e",
+        "mediaType": "application/vnd.cyclonedx+json",
+        "type": "LocalBlob/v1"
+      }
+    },
+    {
+      "identity": {
+        "name": "deploy-bundle"
+      },
+      "type": "directoryTree",
+      "digest": {
+        "hashAlgorithm": "SHA-256",
+        "normalisationAlgorithm": "genericBlobDigest/v1",
+        "value": "46e849f3bd98fbf510e8f406536f3245f0d1a273642d33e0eede7b3e1ee55473"
+      },
+      "access": {
+        "localReference": "sha256:46e849f3bd98fbf510e8f406536f3245f0d1a273642d33e0eede7b3e1ee55473",
+        "mediaType": "application/x-tar",
+        "type": "LocalBlob/v1"
+      }
+    }
+  ]
+}
