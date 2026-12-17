@@ -75,8 +75,8 @@ sign() {
     # A given key is only read: it is never created or overwritten
     [[ -f "$SIGNING_KEY" ]] || die "SIGNING_KEY not found: $SIGNING_KEY"
     [[ -f "$PRODUCT_VERIFY_KEY" ]] || die "PRODUCT_VERIFY_KEY must be the public key of SIGNING_KEY"
-    private="$SIGNING_KEY"
-    public="$PRODUCT_VERIFY_KEY"
+    private="$(abs_path "$SIGNING_KEY")"
+    public="$(abs_path "$PRODUCT_VERIFY_KEY")"
   else
     # Development only: any version that is not X.Y.Z-dev is a release, and a release is signed with its own key
     is_dev_version "$PRODUCT_VERSION" \
@@ -120,7 +120,16 @@ package() {
   mkdir -p "$PACKAGE_DIR"
   "$OCM" transfer cv "ctf::$PRODUCT_CTF//$PRODUCT_COMPONENT:$PRODUCT_VERSION" "ctf::$PACKAGE_DIR/ctf" \
     --recursive --config "$RESOLVERS_CONFIG" </dev/null
-  PACKAGE_DIR="$PACKAGE_DIR" PRODUCT_KEY="$PRODUCT_VERIFY_KEY" PRODUCT_VERSION="$PRODUCT_VERSION" \
+  # A release version must be gated with its digest. Here that is the digest the package was just signed with, which the
+  # gate checks against the signature; the release record then carries the same value to the target.
+  local digest=""
+  if ! is_dev_version "$PRODUCT_VERSION"; then
+    digest="$("$OCM" get cv "ctf::$PRODUCT_CTF//$PRODUCT_COMPONENT:$PRODUCT_VERSION" -o json </dev/null \
+      | jq -r '[.[0].signatures[]? | select(.name == "default") | .digest.value][0] // ""')"
+    [[ "$digest" =~ ^[0-9a-f]{64}$ ]] || die "the Product has no signed digest: run product.sh sign first"
+  fi
+  [[ -f "$PRODUCT_VERIFY_KEY" ]] || die "Product public key not found: $PRODUCT_VERIFY_KEY"
+  PACKAGE_DIR="$PACKAGE_DIR" PRODUCT_KEY="$(abs_path "$PRODUCT_VERIFY_KEY")" PRODUCT_VERSION="$PRODUCT_VERSION" PRODUCT_DIGEST="$digest" \
     CHECK_OUT="$BUILD_DIR/check" bash "$PRODUCT_ROOT/scripts/check-package.sh"
   # The release record travels as its own artifact, never inside the package: the signed digest and the public key
   rm -rf "$BUILD_DIR/release"

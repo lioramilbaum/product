@@ -5,14 +5,28 @@ on:
     branches: ["main"]
   push:
     branches: ["main"]
+  # release.yaml calls this workflow with the release version and the release signing key. Nothing else passes either.
   workflow_call:
+    inputs:
+      version:
+        description: Release version (X.Y.Z, equal to product/VERSION). Empty builds the development version.
+        required: false
+        type: string
+        default: ""
+    secrets:
+      OCM_SIGNING_KEY:
+        description: The private key that signs a release. Only a release call passes it.
+        required: false
 
-# Pull requests from forks get a read-only token and nothing else. No job here reads a stored credential or needs a write token.
+# Pull requests from forks get a read-only token and nothing else. No job here needs a write token. Only a release call reads
+# a stored credential, the signing key, and only in the step that writes it (see below).
 permissions:
   contents: read
 
+# The group includes the event, so a called run (which keeps its caller's event) never shares a group with a push to main
+# or a pull request. Only a pull request run cancels an older run of itself.
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -23,22 +37,63 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Online: the application release from GHCR, the Product, the throwaway Product key, the fixture's platform bundle.
-      # The tampered packages are made here, where the throwaway key is, so the key itself is never uploaded. Each tampered
-      # package comes with package.sha256 (tamper.sh), which Day 1 checks before it uses the package.
-      - name: Compose, sign, package, make the platform bundle and the tampered packages (devcontainer)
+      # The version comes from release.sh: a development version of product/VERSION, or the release version of a release call.
+      - name: Select the Product version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          version="$(bash scripts/release.sh version "$INPUT_VERSION")"
+          echo "PRODUCT_VERSION=$version" >> "$GITHUB_ENV"
+      # Only a release call writes the release key, and only to build/keys, which is never uploaded. The key is made from the
+      # secret with umask 077. It is needed by the sign step alone and is removed right after it, so the bundle, the tampered
+      # packages and the uploads never see it.
+      - name: Write the release signing key (release call only)
+        if: ${{ inputs.version }}
+        env:
+          OCM_SIGNING_KEY: ${{ secrets.OCM_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          [[ -n "$OCM_SIGNING_KEY" ]] || { echo '::error::OCM_SIGNING_KEY secret is not set'; exit 1; }
+          mkdir -p build/keys
+          (umask 077 && printf '%s\n' "$OCM_SIGNING_KEY" > build/keys/release-private.pem)
+          echo "SIGNING_KEY=build/keys/release-private.pem" >> "$GITHUB_ENV"
+          echo "PRODUCT_VERIFY_KEY=trust/product-release-key.pem" >> "$GITHUB_ENV"
+      # Online: the application release from GHCR, then the Product, signed and packaged. Only this step has SIGNING_KEY in its
+      # environment. A pull request or a push signs with a throwaway key (SIGNING_KEY is empty there).
+      - name: Compose, sign and package the Product (devcontainer)
         uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:
           configFile: .devcontainer/devcontainer.json
           push: never
+          env: |
+            PRODUCT_VERSION=${{ env.PRODUCT_VERSION }}
+            SIGNING_KEY=${{ env.SIGNING_KEY }}
+            PRODUCT_VERIFY_KEY=${{ env.PRODUCT_VERIFY_KEY }}
           runCmd: |
             set -euo pipefail
             make application build sign package
+      - name: Remove the release signing key (release call only)
+        if: ${{ always() && inputs.version }}
+        run: rm -f build/keys/release-private.pem
+      # The fixture's bundle and the tampered packages, without SIGNING_KEY. Each tampered package is signed with its own
+      # throwaway key (tamper.sh), so the release key never signs one. Each comes with package.sha256 and its own
+      # PRODUCT_DIGEST and key, which Day 1 uses.
+      - name: Make the platform bundle and the tampered packages (devcontainer)
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          configFile: .devcontainer/devcontainer.json
+          push: never
+          env: |
+            PRODUCT_VERSION=${{ env.PRODUCT_VERSION }}
+            PRODUCT_VERIFY_KEY=${{ env.PRODUCT_VERIFY_KEY }}
+          runCmd: |
+            set -euo pipefail
             bash scripts/fixture.sh bundle
             bash scripts/fixture.sh disjoint
             for mode in signature reference-resigned missing external; do
               mkdir -p "build/day1-negative/$mode"
-              REFERENCE_SIGNING_KEY=build/keys/private.pem bash test/tamper.sh "$mode" build/package "build/day1-negative/$mode/package"
+              bash test/tamper.sh "$mode" build/package "build/day1-negative/$mode/package"
             done
       - name: Upload the package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
