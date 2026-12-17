@@ -5,6 +5,8 @@ set -euo pipefail
 # Modes:
 #   signature    the Product's signature value is replaced
 #   reference    the Product's pinned application digest is replaced (signed content)
+#   reference-resigned  the same digest, and the Product is signed again with REFERENCE_SIGNING_KEY (a private key), so the
+#                the signature is valid and only the reference digest is wrong
 #   application  the application descriptor gets a label, so its own signature breaks
 #   missing      the application's hello-world-rgd blob is deleted from the CTF
 #   external     the amd64 image access points at ghcr.io; access is not signed, so the signatures still pass
@@ -79,6 +81,24 @@ _tamper_descriptor() {
   rm -f "${wrapper:-$ctf/blobs/none}" "$mpath" "$cfgpath" "$oldpath"
 }
 
+# _drop_superseded DIGEST: removes the untagged index entry DIGEST (a superseded Product manifest) and the blobs of it
+# that the tagged manifest does not name
+_drop_superseded() {
+  local old="$1" new newpath newcfg oldcfg oldpath olddesc keep d
+  oldpath="$ctf/blobs/${old/:/.}"
+  oldcfg="$(jq -r '.config.digest' "$oldpath")"
+  olddesc="$(jq -r '.componentDescriptorLayer.digest' "$ctf/blobs/${oldcfg/:/.}")"
+  new="$(jq -r --arg r "$PRODUCT_REPO" --arg t "$product_tag" '.artifacts[] | select(.repository == $r and .tag == $t) | .digest' "$ctf/artifact-index.json")"
+  newpath="$ctf/blobs/${new/:/.}"
+  newcfg="$(jq -r '.config.digest' "$newpath")"
+  keep="$(jq -r '.config.digest, (.layers[].digest)' "$newpath")"$'\n'"$(jq -r '.componentDescriptorLayer.digest' "$ctf/blobs/${newcfg/:/.}")"
+  jq --arg d "$old" '.artifacts |= map(select(.tag != null or .digest != $d))' "$ctf/artifact-index.json" > "$out/new"
+  mv "$out/new" "$ctf/artifact-index.json"
+  for d in "$old" "$oldcfg" "$olddesc" $(jq -r '.layers[].digest' "$oldpath"); do
+    grep -qxF "$d" <<< "$keep" || rm -f "$ctf/blobs/${d/:/.}"
+  done
+}
+
 product_tag="$(jq -r --arg r "$PRODUCT_REPO" '.artifacts[] | select(.repository == $r and .tag) | .tag' "$ctf/artifact-index.json")"
 app_tag="$(jq -r --arg r "$APP_REPO" '.artifacts[] | select(.repository == $r and .tag) | .tag' "$ctf/artifact-index.json")"
 zeros="0000000000000000000000000000000000000000000000000000000000000000"
@@ -88,6 +108,35 @@ case "$mode" in
     _tamper_descriptor "$PRODUCT_REPO" "$product_tag" '.signatures[0].signature.value = "AAAA"' ;;
   reference)
     _tamper_descriptor "$PRODUCT_REPO" "$product_tag" ".component.componentReferences[0].digest.value = \"$zeros\"" ;;
+  reference-resigned)
+    [[ -n "${REFERENCE_SIGNING_KEY:-}" ]] || die "reference-resigned needs REFERENCE_SIGNING_KEY (the private key that signs the Product)"
+    _tamper_descriptor "$PRODUCT_REPO" "$product_tag" ".component.componentReferences[0].digest.value = \"$zeros\" | .signatures = []"
+    superseded="$(jq -r --arg r "$PRODUCT_REPO" --arg t "$product_tag" '.artifacts[] | select(.repository == $r and .tag == $t) | .digest' "$ctf/artifact-index.json")"
+    cfg="$out/resign.ocmconfig"
+    pk="$(jq -n --arg p "$REFERENCE_SIGNING_KEY" '$p')"
+    cat > "$cfg" <<EOC
+type: generic.config.ocm.software/v1
+configurations:
+  - type: credentials.config.ocm.software
+    consumers:
+      - identity:
+          type: RSA/v1alpha1
+          algorithm: RSASSA-PSS
+          signature: default
+        credentials:
+          - type: RSACredentials/v1
+            privateKeyPEMFile: $pk
+EOC
+    "$OCM" sign cv --config "$cfg" --signature default "ctf::$ctf//$PRODUCT_COMPONENT:$product_tag" </dev/null >/dev/null
+    rm -f "$cfg"
+    # ocm sign leaves the manifest it replaces as an untagged index entry. Step 4 refuses unreached entries, so that
+    # entry goes with the blobs the signed manifest no longer names.
+    _drop_superseded "$superseded"
+    # The release record of this package names the re-signed digest, as a build that made this mistake would. The
+    # signature and the record then agree, and only the reference digest (step 5) is wrong.
+    "$OCM" get cv "ctf::$ctf//$PRODUCT_COMPONENT:$product_tag" -o json </dev/null \
+      | jq -r '[.[0].signatures[]? | select(.name == "default") | .digest.value][0] // ""' > "$(dirname "$out")/PRODUCT_DIGEST"
+    [[ "$(cat "$(dirname "$out")/PRODUCT_DIGEST")" =~ ^[0-9a-f]{64}$ ]] || die "no signed Product digest after re-signing" ;;
   application)
     _tamper_descriptor "$APP_REPO" "$app_tag" '.component.labels += [{"name": "example.com/tampered", "value": "yes", "signing": true}]' ;;
   missing)
@@ -145,3 +194,10 @@ case "$mode" in
     rm -f "$mpath" ;;
   *) die "unknown tamper mode: $mode" ;;
 esac
+
+# The digests of the package this was cut from and of the tampered index, recorded beside it. A later run uses the
+# tampered package only while both still match (scripts/isolated.sh _negative_package).
+{
+  echo "source $(sha256 "$src/ctf/artifact-index.json")"
+  echo "tampered $(sha256 "$ctf/artifact-index.json")"
+} > "$(dirname "$out")/package.sha256"

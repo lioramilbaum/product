@@ -1,0 +1,258 @@
+name: E2E
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+  workflow_call:
+
+# Pull requests from forks get a read-only token and nothing else. No job here reads a stored credential or needs a write token.
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  package:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Online: the application release from GHCR, the Product, the throwaway Product key, the fixture's platform bundle.
+      # The tampered packages are made here, where the throwaway key is, so the key itself is never uploaded. Each tampered
+      # package comes with package.sha256 (tamper.sh), which Day 1 checks before it uses the package.
+      - name: Compose, sign, package, make the platform bundle and the tampered packages (devcontainer)
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          configFile: .devcontainer/devcontainer.json
+          push: never
+          runCmd: |
+            set -euo pipefail
+            make application build sign package
+            bash scripts/fixture.sh bundle
+            bash scripts/fixture.sh disjoint
+            for mode in signature reference-resigned missing external; do
+              mkdir -p "build/day1-negative/$mode"
+              REFERENCE_SIGNING_KEY=build/keys/private.pem bash test/tamper.sh "$mode" build/package "build/day1-negative/$mode/package"
+            done
+      - name: Upload the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: product-package
+          path: build/package
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Upload the public keys and the release record
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: product-keys
+          path: build/release
+          if-no-files-found: error
+          retention-days: 1
+      - name: Upload the tampered packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: product-negative-packages
+          path: build/day1-negative
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      # The bundle as it is kept: files only (an artifact keeps no empty folder), with ctf/ absent. fixture.sh up recreates it.
+      - name: Upload the fixture's platform bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fixture-platform-bundle
+          path: build/fixture/bootstrap-bundle
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  day1:
+    needs: [package]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # First, so that nothing else writes to the evidence folder before it exists, and it belongs to the runner user.
+      - name: Make the evidence folder
+        run: mkdir -p build/evidence
+      - name: Download the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: product-package
+          path: build/package
+      - name: Download the public keys and the release record
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: product-keys
+          path: build/release
+      - name: Download the tampered packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: product-negative-packages
+          path: build/day1-negative
+      - name: Download the fixture's platform bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fixture-platform-bundle
+          path: build/fixture/bootstrap-bundle
+      - name: Check the downloaded artifacts
+        run: |
+          set -euo pipefail
+          [[ -f build/package/ctf/artifact-index.json && -f build/release/PRODUCT_DIGEST && -f build/release/product-public-key.pem ]] \
+            || { echo '::error::package or release record missing from the artifacts'; exit 1; }
+          [[ -f build/fixture/bootstrap-bundle/public.pem && -f build/fixture/bootstrap-bundle/images.txt ]] \
+            || { echo '::error::fixture bundle missing'; exit 1; }
+          for mode in signature reference-resigned missing external; do
+            [[ -f "build/day1-negative/$mode/package.sha256" && -f "build/day1-negative/$mode/package/ctf/artifact-index.json" ]] \
+              || { echo "::error::tampered package $mode missing from the artifacts"; exit 1; }
+          done
+      # The target is the fixture: the platform with no application. It starts before the egress block, as the kind node
+      # entrypoint resolves names through Docker's DNS. The downloaded bundle has no ctf/ folder: up recreates it.
+      - name: Bring up the fixture target (devcontainer)
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          configFile: .devcontainer/devcontainer.json
+          push: never
+          runCmd: |
+            set -euo pipefail
+            bash scripts/fixture.sh up
+      - name: Build the Day 1 tools image
+        run: bash scripts/isolated.sh image
+      # The egress block runs as the runner user; isolation.sh calls sudo for each command that needs root.
+      - name: Block external egress from the kind network
+        run: bash scripts/isolation.sh start
+      - name: Canary - the block holds and the capture sees it
+        run: bash scripts/isolation.sh canary
+      - name: Four tampered packages are refused before anything is imported (after a control)
+        run: bash scripts/isolated.sh negative
+      - name: Day 1 - verify, import, deploy, accept
+        run: bash scripts/isolated.sh run
+      - name: Restore egress and check the Day 1 capture
+        if: always()
+        run: bash scripts/isolation.sh stop
+      - name: Record the registry, node images and pull events
+        if: always()
+        run: |
+          set -euo pipefail
+          since="$(cat build/evidence/run/started-at 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)"
+          bash scripts/fixture.sh record "$since"
+          mkdir -p build/evidence/record
+          cp -R build/fixture/record/. build/evidence/record/
+      - name: Scan the evidence for secret material
+        if: always()
+        run: bash scripts/isolated.sh scan-evidence
+      - name: Remove the fixture target (devcontainer)
+        if: always()
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          configFile: .devcontainer/devcontainer.json
+          push: never
+          runCmd: |
+            set -uo pipefail
+            bash scripts/fixture.sh down
+      - name: Trace in the job summary
+        if: always()
+        run: |
+          if [[ -f build/evidence/run/trace.md ]]; then cat build/evidence/run/trace.md >> "$GITHUB_STEP_SUMMARY"; fi
+      # The last step before the upload: the checksums cover every file of the evidence, and nothing is written after them.
+      - name: Checksums of the evidence
+        if: always()
+        run: bash scripts/isolation.sh sums
+      - name: Upload the evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: product-evidence
+          path: build/evidence
+          if-no-files-found: error
+          retention-days: 90
+
+  # The wrong-key experiment on its own fresh target, after the positive run. It shares no state with the day1 job.
+  wrongkey:
+    needs: [day1]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Make the evidence folder
+        run: mkdir -p build/evidence
+      - name: Download the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: product-package
+          path: build/package
+      - name: Download the public keys and the release record
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: product-keys
+          path: build/release
+      - name: Download the fixture's platform bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fixture-platform-bundle
+          path: build/fixture/bootstrap-bundle
+      - name: Check the downloaded artifacts
+        run: |
+          set -euo pipefail
+          [[ -f build/package/ctf/artifact-index.json && -f build/release/PRODUCT_DIGEST && -f build/fixture/bootstrap-bundle/public.pem ]] \
+            || { echo '::error::artifacts missing'; exit 1; }
+      - name: Bring up a fresh fixture target (devcontainer)
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          configFile: .devcontainer/devcontainer.json
+          push: never
+          runCmd: |
+            set -euo pipefail
+            bash scripts/fixture.sh up
+      - name: Build the Day 1 tools image
+        run: bash scripts/isolated.sh image
+      - name: Block external egress from the kind network
+        run: bash scripts/isolation.sh start
+      - name: Canary - the block holds and the capture sees it
+        run: bash scripts/isolation.sh canary
+      - name: Wrong key - the Component must not become ready
+        run: bash scripts/isolated.sh wrongkey
+      - name: Restore egress and check the Day 1 capture
+        if: always()
+        run: bash scripts/isolation.sh stop
+      - name: Record the registry, node images and pull events
+        if: always()
+        run: |
+          set -uo pipefail
+          bash scripts/fixture.sh record "$(cat build/evidence/wrongkey/started-at)"
+          mkdir -p build/evidence/record
+          cp -R build/fixture/record/. build/evidence/record/
+      - name: Scan the evidence for secret material
+        if: always()
+        run: bash scripts/isolated.sh scan-evidence
+      - name: Remove the fixture target (devcontainer)
+        if: always()
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          configFile: .devcontainer/devcontainer.json
+          push: never
+          runCmd: |
+            set -uo pipefail
+            bash scripts/fixture.sh down
+      - name: Checksums of the evidence
+        if: always()
+        run: bash scripts/isolation.sh sums
+      - name: Upload the wrong-key evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: product-wrongkey-evidence
+          path: build/evidence
+          if-no-files-found: error
+          retention-days: 90

@@ -6,7 +6,8 @@ set -Eeuo pipefail
 # Inputs: PACKAGE_DIR, PRODUCT_KEY (public key of the Product signature), PRODUCT_VERSION (the version the target
 # expects, with no default here), and PRODUCT_DIGEST (the Product digest that the release record holds, from outside the
 # package). PRODUCT_DIGEST is required unless PRODUCT_VERSION is a dev build (X.Y.Z-dev).
-# Outputs, in CHECK_OUT: inventory.json, product.json, application.json, capability-contract.json and application/.
+# Outputs, in CHECK_OUT: inventory.json, product.json, application.json, capability-contract.json, application/,
+# product-ref (the verified Product reference) and product-digest (its signed digest).
 # Nothing under PACKAGE_DIR is written. Every read of the package is local.
 # shellcheck source=scripts/lib.sh
 source "$(dirname "$0")/lib.sh"
@@ -188,8 +189,8 @@ case "$rc" in
 esac
 PACKAGE_REAL="$(readlink -f "$PACKAGE_DIR")"
 for key in "$PRODUCT_KEY" "$APPLICATION_KEY"; do
-  key_real="$(readlink -f "$key")"
-  [[ -f "$key_real" ]] || fail "key not found: $key"
+  [[ -f "$key" ]] || fail "key not found: $key"
+  key_real="$(readlink -f "$key")" || fail "cannot resolve key: $key"
   [[ "$key_real" != "$PACKAGE_REAL"/* ]] || fail "key is inside the package: $key"
 done
 if ! listing="$(find "$CTF_DIR" -mindepth 1 2>&1)"; then fail "cannot list $CTF_DIR: $listing"; fi
@@ -238,6 +239,10 @@ jq -e 'length == 1 and .[0].hashAlgorithm == "SHA-256" and .[0].normalisationAlg
 if [[ -n "${PRODUCT_DIGEST:-}" ]]; then
   [[ "$(jq -r '.[0].value' <<< "$signed")" == "$PRODUCT_DIGEST" ]] || fail "the signed digest is not PRODUCT_DIGEST"
 fi
+# The verified reference and the signed digest are written for the target: the import transfers this reference, and the
+# release record carries the digest outside the package
+jq -r '.[0].value' <<< "$signed" > "$CHECK_OUT/product-digest"
+printf '%s\n' "$PRODUCT_REF" > "$CHECK_OUT/product-ref"
 ok "signature verifies with PRODUCT_KEY"
 
 # 3. Without any resolver, the components are exactly the Product and its one reference, and the index holds only the

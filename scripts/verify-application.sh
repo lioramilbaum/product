@@ -7,6 +7,7 @@ set -euo pipefail
 #   REPO     the OCM repository that holds the application: oci::HOST/PATH, or ctf::DIR
 #   OUT_DIR  receives release.json (the verified facts and the verified OCI reference), the OCM configs and resources/
 #   KEY      the PEM public key of the application signature (default: trust/application-release-key.pem)
+#   PLAIN_HTTP_HOST  optional host:port of a registry reached over plain HTTP (the target's local registry)
 # shellcheck source=scripts/lib.sh
 source "$(dirname "$0")/lib.sh"
 
@@ -31,6 +32,12 @@ rm -f "$OUT/release.json"
 mkdir -p "$OUT/resources"
 _empty_config "$OUT/empty.ocmconfig"
 _verify_config "$KEY" "$OUT/verify.ocmconfig"
+# PLAIN_HTTP_HOST (host:port) is the registry of a target without TLS: both configs then reach it over plain HTTP
+if [[ -n "${PLAIN_HTTP_HOST:-}" ]]; then
+  { printf 'type: generic.config.ocm.software/v1\nconfigurations:\n'; plain_http_entry "$PLAIN_HTTP_HOST"; } > "$OUT/empty.ocmconfig"
+  { cat "$OUT/verify.ocmconfig"; plain_http_entry "$PLAIN_HTTP_HOST"; } > "$OUT/verify.plain.ocmconfig"
+  mv "$OUT/verify.plain.ocmconfig" "$OUT/verify.ocmconfig"
+fi
 
 # The key is checked against its pin before it verifies anything, so a different key stops here
 der="$OUT/public-key.der"
