@@ -1,0 +1,6 @@
+# Uploaders for ocm transfer: the OCI and local-blob uploaders that copy the application into build/application-ctf
+# and the Product into the package. Entries are matched in order, and the first match wins.
+type: generic.config.ocm.software/v1
+configurations:
+  - type: oci.uploader.transfer.config.ocm.software/v1alpha1
+  - type: localblob.uploader.transfer.config.ocm.software/v1alpha1
