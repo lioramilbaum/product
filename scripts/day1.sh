@@ -278,9 +278,9 @@ deploy() {
   "$KUBECTL" -n hello-world wait --for=create deployment/hello-world --timeout=5m
   "$KUBECTL" -n hello-world rollout status deployment/hello-world --timeout=5m
   "$KUBECTL" -n hello-world wait pod --for=condition=Ready --selector=app.kubernetes.io/name=hello-world --timeout=2m
-  local page
-  page="$("$KUBECTL" -n hello-world exec deploy/hello-world -- wget -qO- http://localhost/)"
-  [[ "$page" == *Hello* ]] || die "the instance does not answer with Hello"
+  "$KUBECTL" -n hello-world exec deploy/hello-world -- wget -qO- http://localhost/ \
+    | cmp -s - <(printf 'Hello, World!\n') \
+    || die "expected HTTP body 'Hello, World!' followed by a single newline"
   jq -n --arg arch "$node_arch" '{deployed: true, nodeArchitecture: $arch}' > "$STATE/deploy.json"
   cp "$STATE/deploy.json" "$EVIDENCE/deploy.json"
   echo "deploy verified: application ready from $REGISTRY"
