@@ -1,0 +1,1477 @@
+﻿2027-01-01T19:31:54.3154508Z Current runner version: '2.338.2'
+2027-01-01T19:31:54.3175239Z ##[group]Runner Image Provisioner
+2027-01-01T19:31:54.3175913Z Hosted Compute Agent
+2027-01-01T19:31:54.3176321Z Version: 20261216.650
+2027-01-01T19:31:54.3176715Z Commit: 986ba954cf47196e0e30b8eb79190c7831863610
+2027-01-01T19:31:54.3177218Z Build Date: 2026-12-16T19:58:31Z
+2027-01-01T19:31:54.3177655Z Worker ID: {f3a2cbb7-3767-48a6-b5eb-10d8c5c605b2}
+2027-01-01T19:31:54.3178170Z Region: centralus
+2027-01-01T19:31:54.3178598Z Cloud: Azure
+2027-01-01T19:31:54.3178941Z ##[endgroup]
+2027-01-01T19:31:54.3179846Z ##[group]Operating System
+2027-01-01T19:31:54.3180486Z Ubuntu
+2027-01-01T19:31:54.3180867Z 26.04.1
+2027-01-01T19:31:54.3181249Z LTS
+2027-01-01T19:31:54.3181576Z ##[endgroup]
+2027-01-01T19:31:54.3181954Z ##[group]Runner Image
+2027-01-01T19:31:54.3182343Z Image: ubuntu-26.04
+2027-01-01T19:31:54.3182758Z Version: 20261220.41.1
+2027-01-01T19:31:54.3183602Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261220.41/images/ubuntu/Ubuntu2604-Readme.md
+2027-01-01T19:31:54.3184854Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261220.41
+2027-01-01T19:31:54.3185435Z ##[endgroup]
+2027-01-01T19:31:54.3186263Z ##[group]GITHUB_TOKEN Permissions
+2027-01-01T19:31:54.3187827Z Contents: read
+2027-01-01T19:31:54.3188235Z Metadata: read
+2027-01-01T19:31:54.3188602Z Packages: read
+2027-01-01T19:31:54.3189049Z ##[endgroup]
+2027-01-01T19:31:54.3191058Z Secret source: Actions
+2027-01-01T19:31:54.3191656Z Cache mode: write
+2027-01-01T19:31:54.3192152Z Prepare workflow directory
+2027-01-01T19:31:54.3801391Z Prepare all required actions
+2027-01-01T19:31:54.3875855Z Getting action download info
+2027-01-01T19:31:54.7562906Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2027-01-01T19:31:55.2330953Z Download action repository 'devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca' (SHA:513af61f4de4f75d37e4438f184ba4358f0fc1ca)
+2027-01-01T19:31:55.8372943Z Complete job name: test
+2027-01-01T19:31:55.9253487Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2027-01-01T19:31:55.9254515Z with:
+2027-01-01T19:31:55.9255076Z   repository: lioramilbaum/product
+2027-01-01T19:31:55.9259807Z   token: ***
+2027-01-01T19:31:55.9260442Z   ssh-strict: true
+2027-01-01T19:31:55.9260999Z   ssh-user: git
+2027-01-01T19:31:55.9261558Z   persist-credentials: true
+2027-01-01T19:31:55.9262164Z   clean: true
+2027-01-01T19:31:55.9262733Z   sparse-checkout-cone-mode: true
+2027-01-01T19:31:55.9263387Z   fetch-depth: 1
+2027-01-01T19:31:55.9263918Z   fetch-tags: false
+2027-01-01T19:31:55.9264489Z   show-progress: true
+2027-01-01T19:31:55.9265053Z   lfs: false
+2027-01-01T19:31:55.9265566Z   submodules: false
+2027-01-01T19:31:55.9266127Z   set-safe-directory: true
+2027-01-01T19:31:55.9266763Z   allow-unsafe-pr-checkout: false
+2027-01-01T19:31:55.9267492Z ##[endgroup]
+2027-01-01T19:31:55.9992228Z Syncing repository: lioramilbaum/product
+2027-01-01T19:31:55.9995176Z ##[group]Getting Git version info
+2027-01-01T19:31:55.9996472Z Working directory is '/home/runner/work/product/product'
+2027-01-01T19:31:55.9998443Z [command]/usr/bin/git version
+2027-01-01T19:31:55.9999486Z git version 2.56.1
+2027-01-01T19:31:56.0004144Z ##[endgroup]
+2027-01-01T19:31:56.0012514Z Temporarily overriding HOME='/home/runner/work/_temp/12113f93-fbdd-463b-aeb2-124c95d417b8' before making global git config changes
+2027-01-01T19:31:56.0015040Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-01T19:31:56.0017132Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/product/product
+2027-01-01T19:31:56.0868741Z Deleting the contents of '/home/runner/work/product/product'
+2027-01-01T19:31:56.0871583Z ##[group]Determining repository object format
+2027-01-01T19:31:56.0873316Z ##[endgroup]
+2027-01-01T19:31:56.0874659Z ##[group]Initializing the repository
+2027-01-01T19:31:56.0876251Z [command]/usr/bin/git init /home/runner/work/product/product
+2027-01-01T19:31:56.1776260Z hint: Using 'master' as the name for the initial branch. This default branch name
+2027-01-01T19:31:56.1778812Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2027-01-01T19:31:56.1781066Z hint: to use in all of your new repositories, which will suppress this warning,
+2027-01-01T19:31:56.1782831Z hint: call:
+2027-01-01T19:31:56.1783814Z hint:
+2027-01-01T19:31:56.1784965Z hint: 	git config --global init.defaultBranch <name>
+2027-01-01T19:31:56.1786486Z hint:
+2027-01-01T19:31:56.1788291Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2027-01-01T19:31:56.1790459Z hint: 'development'. The just-created branch can be renamed via this command:
+2027-01-01T19:31:56.1792257Z hint:
+2027-01-01T19:31:56.1793259Z hint: 	git branch -m <name>
+2027-01-01T19:31:56.1794390Z hint:
+2027-01-01T19:31:56.1795975Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2027-01-01T19:31:56.1797529Z Initialized empty Git repository in /home/runner/work/product/product/.git/
+2027-01-01T19:31:56.1801712Z [command]/usr/bin/git remote add origin https://github.com/lioramilbaum/product
+2027-01-01T19:31:56.2080966Z ##[endgroup]
+2027-01-01T19:31:56.2082081Z ##[group]Disabling automatic garbage collection
+2027-01-01T19:31:56.2083151Z [command]/usr/bin/git config --local gc.auto 0
+2027-01-01T19:31:56.2681255Z ##[endgroup]
+2027-01-01T19:31:56.2682576Z ##[group]Setting up auth
+2027-01-01T19:31:56.2683545Z Removing SSH command configuration
+2027-01-01T19:31:56.2684904Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T19:31:56.2713288Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T19:31:56.3336591Z Removing HTTP extra header
+2027-01-01T19:31:56.3342013Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T19:31:56.3374399Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T19:31:56.3603941Z Removing includeIf entries pointing to credentials config files
+2027-01-01T19:31:56.3609158Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T19:31:56.3645915Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T19:31:56.3889462Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-19b3a07b-a18e-4cbd-b6d2-20601c82539d.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2027-01-01T19:31:56.3966815Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/product/product/.git.path /home/runner/work/_temp/git-credentials-19b3a07b-a18e-4cbd-b6d2-20601c82539d.config
+2027-01-01T19:31:56.4592914Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/product/product/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-19b3a07b-a18e-4cbd-b6d2-20601c82539d.config
+2027-01-01T19:31:56.5682276Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-19b3a07b-a18e-4cbd-b6d2-20601c82539d.config
+2027-01-01T19:31:56.5715235Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-19b3a07b-a18e-4cbd-b6d2-20601c82539d.config
+2027-01-01T19:31:56.5746035Z ##[endgroup]
+2027-01-01T19:31:56.5747223Z ##[group]Fetching the repository
+2027-01-01T19:31:56.5748816Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +79994430baea7450279b27a5a380c27371616711:refs/remotes/origin/main
+2027-01-01T19:31:56.8948949Z From https://github.com/lioramilbaum/product
+2027-01-01T19:31:56.8949791Z  * [new ref]         79994430baea7450279b27a5a380c27371616711 -> origin/main
+2027-01-01T19:31:56.8957351Z [command]/usr/bin/git branch --list --remote origin/main
+2027-01-01T19:31:56.8982532Z   origin/main
+2027-01-01T19:31:56.8988541Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2027-01-01T19:31:56.9008836Z 79994430baea7450279b27a5a380c27371616711
+2027-01-01T19:31:56.9011929Z ##[endgroup]
+2027-01-01T19:31:56.9012359Z ##[group]Determining the checkout info
+2027-01-01T19:31:56.9012852Z ##[endgroup]
+2027-01-01T19:31:56.9015612Z [command]/usr/bin/git sparse-checkout disable
+2027-01-01T19:31:56.9061518Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2027-01-01T19:31:56.9090434Z ##[group]Checking out the ref
+2027-01-01T19:31:56.9091002Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2027-01-01T19:31:56.9170334Z Switched to a new branch 'main'
+2027-01-01T19:31:56.9175300Z branch 'main' set up to track 'origin/main'.
+2027-01-01T19:31:56.9179293Z ##[endgroup]
+2027-01-01T19:31:56.9217031Z [command]/usr/bin/git log -1 --format=%H
+2027-01-01T19:31:56.9238467Z 79994430baea7450279b27a5a380c27371616711
+2027-01-01T19:31:56.9431349Z ##[group]Run devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca
+2027-01-01T19:31:56.9431614Z with:
+2027-01-01T19:31:56.9431784Z   configFile: .devcontainer/devcontainer.json
+2027-01-01T19:31:56.9431988Z   push: never
+2027-01-01T19:31:56.9432144Z   runCmd: make lint test
+2027-01-01T19:31:56.9432316Z   checkoutPath: .
+2027-01-01T19:31:56.9432481Z   eventFilterForPush: push
+2027-01-01T19:31:56.9432651Z   inheritEnv: false
+2027-01-01T19:31:56.9432822Z   skipContainerUserIdUpdate: false
+2027-01-01T19:31:56.9433005Z   noCache: false
+2027-01-01T19:31:56.9433162Z   useNativeRunner: false
+2027-01-01T19:31:56.9433329Z ##[endgroup]
+2027-01-01T19:31:56.9936183Z Starting...
+2027-01-01T19:31:57.2759741Z Installing @devcontainers/cli...
+2027-01-01T19:31:57.2760978Z ** Installing @devcontainers/cli
+2027-01-01T19:31:57.2769646Z [command]/usr/bin/bash -c npm install -g @devcontainers/cli@0
+2027-01-01T19:31:58.3004961Z 
+2027-01-01T19:31:58.3005547Z added 1 package in 755ms
+2027-01-01T19:31:58.3351720Z ##[group]🏗️ build container
+2027-01-01T19:31:58.3355410Z About to run devcontainer build --workspace-folder /home/runner/work/product/product --config /home/runner/work/product/product/.devcontainer/devcontainer.json
+2027-01-01T19:31:58.4575863Z [2027-01-01T19:31:58.456Z] @devcontainers/cli 0.93.0. Node.js v24.24.0. linux 7.0.0-1024-azure x64.
+2027-01-01T19:31:58.4576241Z 
+2027-01-01T19:31:58.8831577Z [2027-01-01T19:31:58.882Z] Resolving Feature dependencies for 'ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.3'...
+2027-01-01T19:31:58.8831928Z 
+2027-01-01T19:31:59.4993145Z [2027-01-01T19:31:59.498Z] Resolving Feature dependencies for 'ghcr.io/devcontainers/features/kubectl-helm-minikube:1.3.2'...
+2027-01-01T19:31:59.4993647Z 
+2027-01-01T19:31:59.8840380Z [2027-01-01T19:31:59.882Z] Soft-dependency 'ghcr.io/devcontainers/features/common-utils' is not required.  Removing from installation order...
+2027-01-01T19:32:00.1189806Z [2027-01-01T19:31:59.883Z] Soft-dependency 'ghcr.io/devcontainers/features/common-utils' is not required.  Removing from installation order...
+2027-01-01T19:32:00.1190499Z 
+2027-01-01T19:32:00.1190687Z [2027-01-01T19:32:00.118Z] Files to omit: ''
+2027-01-01T19:32:00.1191014Z 
+2027-01-01T19:32:00.3614554Z [2027-01-01T19:32:00.360Z] Files to omit: ''
+2027-01-01T19:32:00.3663649Z 
+2027-01-01T19:32:00.3665719Z [2027-01-01T19:32:00.366Z] Start: Run: docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/devcontainercli-runner/container-features/0.93.0-1798831918881/Dockerfile-with-features -t vsc-product-e58c5a841686430e64c85d309999b943c6ac35c0983d6944df3e5e3f0fb8e1a5 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/devcontainercli-runner/container-features/0.93.0-1798831918881 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=root --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /home/runner/work/product/product/.devcontainer
+2027-01-01T19:32:00.3667256Z 
+2027-01-01T19:32:00.6575337Z [2027-01-01T19:32:00.656Z] #0 building with "default" instance using docker driver
+2027-01-01T19:32:00.6575709Z 
+2027-01-01T19:32:00.6575893Z #1 [internal] load build definition from Dockerfile-with-features
+2027-01-01T19:32:00.6576244Z #1 transferring dockerfile: 7.35kB done
+2027-01-01T19:32:00.6576437Z #1 DONE 0.0s
+2027-01-01T19:32:00.6576537Z 
+2027-01-01T19:32:00.6651539Z #2 [context dev_containers_feature_content_source] load .dockerignore
+2027-01-01T19:32:00.6652006Z 
+2027-01-01T19:32:00.6652267Z 
+2027-01-01T19:32:00.6652521Z [2027-01-01T19:32:00.657Z] #2 transferring dev_containers_feature_content_source: 2B done
+2027-01-01T19:32:00.6652999Z #2 DONE 0.0s
+2027-01-01T19:32:00.6653148Z 
+2027-01-01T19:32:00.6653610Z #3 [internal] load metadata for mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu24.04@sha256:88171bb581e19bbb45db77a16a3a5475e2f9ddce025b044c2e5a69a6a1e24fa1
+2027-01-01T19:32:00.6654227Z #3 DONE 0.1s
+2027-01-01T19:32:00.6654685Z 
+2027-01-01T19:32:00.6654692Z 
+2027-01-01T19:32:00.8060013Z [2027-01-01T19:32:00.805Z] 
+2027-01-01T19:32:00.8060359Z 
+2027-01-01T19:32:00.8060365Z 
+2027-01-01T19:32:00.8060698Z [2027-01-01T19:32:00.805Z] #4 [internal] load .dockerignore
+2027-01-01T19:32:00.8061101Z #4 transferring context: 2B done
+2027-01-01T19:32:00.8061399Z #4 DONE 0.0s
+2027-01-01T19:32:00.8061525Z 
+2027-01-01T19:32:00.8061961Z #5 [context dev_containers_feature_content_source] load from client
+2027-01-01T19:32:00.8062624Z #5 transferring dev_containers_feature_content_source: 28.93kB done
+2027-01-01T19:32:00.8062951Z #5 DONE 0.0s
+2027-01-01T19:32:00.8063072Z 
+2027-01-01T19:32:00.8063242Z #6 [context dev_containers_feature_content_source] load from client
+2027-01-01T19:32:00.8063675Z #6 transferring dev_containers_feature_content_source: 45.66kB done
+2027-01-01T19:32:00.8064043Z #6 DONE 0.0s
+2027-01-01T19:32:00.8064185Z 
+2027-01-01T19:32:00.8064375Z #7 [context dev_containers_feature_content_source] load from client
+2027-01-01T19:32:00.8064802Z #7 transferring dev_containers_feature_content_source: 101B done
+2027-01-01T19:32:00.8065106Z #7 DONE 0.0s
+2027-01-01T19:32:00.8065221Z 
+2027-01-01T19:32:00.8065769Z #8 [dev_container_auto_added_stage_label 1/5] FROM mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu24.04@sha256:88171bb581e19bbb45db77a16a3a5475e2f9ddce025b044c2e5a69a6a1e24fa1
+2027-01-01T19:32:00.8066678Z #8 resolve mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu24.04@sha256:88171bb581e19bbb45db77a16a3a5475e2f9ddce025b044c2e5a69a6a1e24fa1 0.0s done
+2027-01-01T19:32:00.8067151Z #8 sha256:2e52ef9a5fd595335b5b9c04fe0145d80a188188814fe609d27d035a331ee15d 223B / 223B 0.1s done
+2027-01-01T19:32:00.8067358Z 
+2027-01-01T19:32:00.8067362Z 
+2027-01-01T19:32:00.9103215Z [2027-01-01T19:32:00.909Z] #8 sha256:7d8d569cac721922fe7219c05aad0c16ae5a5cda6bd244a1eae2d6e16df5f8eb 233B / 233B 0.1s done
+2027-01-01T19:32:00.9104170Z #8 sha256:e40bae97aa08238ac4302b286739390730fbd42983c76850edc53123126be43d 134B / 134B 0.0s done
+2027-01-01T19:32:00.9105066Z #8 sha256:90c0d890ab25bb0e602c7c9f091211fd8ca2bf40b71b80a5fd1fd8e88df7c6f5 25.17MB / 169.93MB 0.2s
+2027-01-01T19:32:00.9105761Z #8 sha256:916e91797b93164a14a19add4073227f6fa608a33fb4f89b5c81cb76dd8e12fc 0B / 84.22MB 0.2s
+2027-01-01T19:32:00.9106514Z #8 sha256:34f7c720dee34fc46d956d9fec3a4839b478ad9297f114daedd90c24dc59e567 411B / 411B 0.1s done
+2027-01-01T19:32:00.9107224Z #8 sha256:b99fd6a44c36d59f9c9a11fedef91b9d224c04ea92bb51effeb2d3a2d4a6f83f 505.98kB / 505.98kB 0.1s done
+2027-01-01T19:32:00.9107589Z 
+2027-01-01T19:32:00.9107593Z 
+2027-01-01T19:32:01.0370112Z [2027-01-01T19:32:01.036Z] #8 sha256:90c0d890ab25bb0e602c7c9f091211fd8ca2bf40b71b80a5fd1fd8e88df7c6f5 62.91MB / 169.93MB 0.3s
+2027-01-01T19:32:01.0377107Z #8 sha256:1aa94694b778c0656868243aec678426ba51d7ef42d620f9131380e5d0e1f1ae 1.30kB / 1.30kB 0.0s done
+2027-01-01T19:32:01.0377899Z 
+2027-01-01T19:32:01.0378066Z 
+2027-01-01T19:32:01.1849798Z [2027-01-01T19:32:01.184Z] #8 sha256:90c0d890ab25bb0e602c7c9f091211fd8ca2bf40b71b80a5fd1fd8e88df7c6f5 100.66MB / 169.93MB 0.5s
+2027-01-01T19:32:01.1850406Z #8 sha256:916e91797b93164a14a19add4073227f6fa608a33fb4f89b5c81cb76dd8e12fc 16.78MB / 84.22MB 0.3s
+2027-01-01T19:32:01.1850772Z #8 sha256:96f4fe7bf6428eb2117211dde497064c431b9f06c75e6550c8d89c605a629ffd 13.59MB / 13.59MB 0.2s done
+2027-01-01T19:32:01.1851138Z #8 sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050 19.92MB / 29.79MB 0.2s
+2027-01-01T19:32:01.1851347Z 
+2027-01-01T19:32:01.1851351Z 
+2027-01-01T19:32:01.3364783Z [2027-01-01T19:32:01.335Z] #8 sha256:90c0d890ab25bb0e602c7c9f091211fd8ca2bf40b71b80a5fd1fd8e88df7c6f5 133.17MB / 169.93MB 0.6s
+2027-01-01T19:32:01.3365690Z #8 sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050 29.79MB / 29.79MB 0.3s done
+2027-01-01T19:32:01.3366456Z #8 extracting sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050
+2027-01-01T19:32:01.3366798Z 
+2027-01-01T19:32:01.3366802Z 
+2027-01-01T19:32:01.4861726Z [2027-01-01T19:32:01.485Z] #8 sha256:90c0d890ab25bb0e602c7c9f091211fd8ca2bf40b71b80a5fd1fd8e88df7c6f5 167.77MB / 169.93MB 0.8s
+2027-01-01T19:32:01.4862451Z #8 sha256:916e91797b93164a14a19add4073227f6fa608a33fb4f89b5c81cb76dd8e12fc 49.28MB / 84.22MB 0.6s
+2027-01-01T19:32:01.4862801Z 
+2027-01-01T19:32:01.4862925Z 
+2027-01-01T19:32:01.6361656Z [2027-01-01T19:32:01.635Z] #8 sha256:916e91797b93164a14a19add4073227f6fa608a33fb4f89b5c81cb76dd8e12fc 84.22MB / 84.22MB 0.8s
+2027-01-01T19:32:01.6361963Z 
+2027-01-01T19:32:01.6361967Z 
+2027-01-01T19:32:02.6845113Z [2027-01-01T19:32:02.683Z] #8 sha256:916e91797b93164a14a19add4073227f6fa608a33fb4f89b5c81cb76dd8e12fc 84.22MB / 84.22MB 1.7s done
+2027-01-01T19:32:02.6845730Z #8 extracting sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050 1.4s done
+2027-01-01T19:32:02.6846375Z #8 extracting sha256:96f4fe7bf6428eb2117211dde497064c431b9f06c75e6550c8d89c605a629ffd
+2027-01-01T19:32:02.6846605Z 
+2027-01-01T19:32:02.6846609Z 
+2027-01-01T19:32:02.8105911Z [2027-01-01T19:32:02.810Z] #8 sha256:90c0d890ab25bb0e602c7c9f091211fd8ca2bf40b71b80a5fd1fd8e88df7c6f5 169.93MB / 169.93MB 2.1s done
+2027-01-01T19:32:02.8106481Z 
+2027-01-01T19:32:02.8106511Z 
+2027-01-01T19:32:03.0215406Z [2027-01-01T19:32:03.021Z] #8 extracting sha256:96f4fe7bf6428eb2117211dde497064c431b9f06c75e6550c8d89c605a629ffd 0.3s done
+2027-01-01T19:32:03.0215781Z #8 DONE 2.3s
+2027-01-01T19:32:03.0215860Z 
+2027-01-01T19:32:03.0215864Z 
+2027-01-01T19:32:03.2082091Z [2027-01-01T19:32:03.207Z] 
+2027-01-01T19:32:03.2083195Z #8 [dev_container_auto_added_stage_label 1/5] FROM mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu24.04@sha256:88171bb581e19bbb45db77a16a3a5475e2f9ddce025b044c2e5a69a6a1e24fa1
+2027-01-01T19:32:03.2084245Z #8 extracting sha256:1aa94694b778c0656868243aec678426ba51d7ef42d620f9131380e5d0e1f1ae done
+2027-01-01T19:32:03.2084748Z #8 extracting sha256:b99fd6a44c36d59f9c9a11fedef91b9d224c04ea92bb51effeb2d3a2d4a6f83f 0.0s done
+2027-01-01T19:32:03.2085223Z #8 extracting sha256:34f7c720dee34fc46d956d9fec3a4839b478ad9297f114daedd90c24dc59e567 done
+2027-01-01T19:32:03.2085575Z #8 extracting sha256:e40bae97aa08238ac4302b286739390730fbd42983c76850edc53123126be43d done
+2027-01-01T19:32:03.2085912Z #8 extracting sha256:2e52ef9a5fd595335b5b9c04fe0145d80a188188814fe609d27d035a331ee15d done
+2027-01-01T19:32:03.2086240Z #8 extracting sha256:7d8d569cac721922fe7219c05aad0c16ae5a5cda6bd244a1eae2d6e16df5f8eb done
+2027-01-01T19:32:03.2086565Z #8 extracting sha256:916e91797b93164a14a19add4073227f6fa608a33fb4f89b5c81cb76dd8e12fc
+2027-01-01T19:32:03.2086750Z 
+2027-01-01T19:32:03.2086753Z 
+2027-01-01T19:32:04.4302794Z [2027-01-01T19:32:04.429Z] #8 extracting sha256:916e91797b93164a14a19add4073227f6fa608a33fb4f89b5c81cb76dd8e12fc 1.4s done
+2027-01-01T19:32:04.4303157Z #8 DONE 3.8s
+2027-01-01T19:32:04.4303236Z 
+2027-01-01T19:32:04.4303240Z 
+2027-01-01T19:32:04.5805456Z [2027-01-01T19:32:04.580Z] 
+2027-01-01T19:32:04.5824694Z #8 [dev_container_auto_added_stage_label 1/5] FROM mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu24.04@sha256:88171bb581e19bbb45db77a16a3a5475e2f9ddce025b044c2e5a69a6a1e24fa1
+2027-01-01T19:32:04.5825638Z #8 extracting sha256:90c0d890ab25bb0e602c7c9f091211fd8ca2bf40b71b80a5fd1fd8e88df7c6f5
+2027-01-01T19:32:04.5826024Z 
+2027-01-01T19:32:04.5826136Z 
+2027-01-01T19:32:06.1515070Z [2027-01-01T19:32:06.151Z] #8 extracting sha256:90c0d890ab25bb0e602c7c9f091211fd8ca2bf40b71b80a5fd1fd8e88df7c6f5 1.7s done
+2027-01-01T19:32:06.1516083Z #8 DONE 5.5s
+2027-01-01T19:32:06.1516171Z 
+2027-01-01T19:32:06.1516176Z 
+2027-01-01T19:32:06.3023917Z [2027-01-01T19:32:06.302Z] 
+2027-01-01T19:32:06.3024598Z #9 [dev_container_auto_added_stage_label 2/5] RUN apt-get update && export DEBIAN_FRONTEND=noninteractive     && apt-get install -y --no-install-recommends make shellcheck jq curl openssl ca-certificates git python3 python3-yaml     && rm -rf /var/lib/apt/lists/*
+2027-01-01T19:32:06.3025146Z 
+2027-01-01T19:32:06.3025186Z 
+2027-01-01T19:32:06.3944589Z [2027-01-01T19:32:06.394Z] #9 0.242 Get:1 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+2027-01-01T19:32:06.3944840Z 
+2027-01-01T19:32:06.3945089Z 
+2027-01-01T19:32:06.6347022Z [2027-01-01T19:32:06.634Z] #9 0.482 Get:2 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2027-01-01T19:32:06.6347412Z 
+2027-01-01T19:32:06.6347417Z 
+2027-01-01T19:32:06.7559142Z [2027-01-01T19:32:06.754Z] #9 0.541 Get:3 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2027-01-01T19:32:06.7560674Z #9 0.602 Get:4 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
+2027-01-01T19:32:06.7561135Z 
+2027-01-01T19:32:06.7561143Z 
+2027-01-01T19:32:06.9250740Z [2027-01-01T19:32:06.924Z] #9 0.621 Get:5 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2027-01-01T19:32:06.9251028Z 
+2027-01-01T19:32:06.9251031Z 
+2027-01-01T19:32:07.1812579Z [2027-01-01T19:32:07.180Z] #9 1.029 Get:6 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+2027-01-01T19:32:07.1813147Z 
+2027-01-01T19:32:07.1813152Z 
+2027-01-01T19:32:07.3124409Z [2027-01-01T19:32:07.311Z] #9 1.112 Get:7 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+2027-01-01T19:32:07.3125173Z #9 1.112 Get:8 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+2027-01-01T19:32:07.3125803Z #9 1.118 Get:9 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2655 kB]
+2027-01-01T19:32:07.3126442Z #9 1.128 Get:10 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2242 kB]
+2027-01-01T19:32:07.3127061Z #9 1.160 Get:11 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1974 kB]
+2027-01-01T19:32:07.3127366Z 
+2027-01-01T19:32:07.3127370Z 
+2027-01-01T19:32:07.4329308Z [2027-01-01T19:32:07.432Z] #9 1.200 Get:12 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [61.4 kB]
+2027-01-01T19:32:07.4330183Z #9 1.200 Get:13 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [78.2 kB]
+2027-01-01T19:32:07.4331106Z #9 1.201 Get:14 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [40.8 kB]
+2027-01-01T19:32:07.4331692Z #9 1.201 Get:15 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [669 B]
+2027-01-01T19:32:07.4332244Z #9 1.281 Get:16 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1662 kB]
+2027-01-01T19:32:07.4332551Z 
+2027-01-01T19:32:07.4332555Z 
+2027-01-01T19:32:08.0844604Z [2027-01-01T19:32:08.084Z] #9 1.932 Get:17 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [2524 kB]
+2027-01-01T19:32:08.0844914Z 
+2027-01-01T19:32:08.0844919Z 
+2027-01-01T19:32:08.2502736Z [2027-01-01T19:32:08.249Z] #9 2.098 Get:18 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1649 kB]
+2027-01-01T19:32:08.2503036Z 
+2027-01-01T19:32:08.2503039Z 
+2027-01-01T19:32:08.3842410Z [2027-01-01T19:32:08.383Z] #9 2.174 Get:19 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [55.7 kB]
+2027-01-01T19:32:08.3843012Z #9 2.232 Fetched 35.1 MB in 2s (16.8 MB/s)
+2027-01-01T19:32:08.3843191Z #9 2.232 Reading package lists...
+2027-01-01T19:32:08.3843317Z 
+2027-01-01T19:32:08.9105096Z [2027-01-01T19:32:08.910Z] 
+2027-01-01T19:32:08.9105278Z 
+2027-01-01T19:32:08.9105288Z 
+2027-01-01T19:32:09.0794701Z [2027-01-01T19:32:09.079Z] #9 2.777 Reading package lists...
+2027-01-01T19:32:09.0794902Z 
+2027-01-01T19:32:09.4510831Z [2027-01-01T19:32:09.450Z] 
+2027-01-01T19:32:09.4511016Z 
+2027-01-01T19:32:09.4511020Z 
+2027-01-01T19:32:09.5954107Z [2027-01-01T19:32:09.595Z] #9 3.311 Building dependency tree...
+2027-01-01T19:32:09.5954391Z #9 3.443 Reading state information...
+2027-01-01T19:32:09.5954499Z 
+2027-01-01T19:32:09.7095154Z [2027-01-01T19:32:09.708Z] 
+2027-01-01T19:32:09.7096036Z #9 3.557 make is already the newest version (4.3-4.1build2).
+2027-01-01T19:32:09.7096453Z #9 3.557 make set to manually installed.
+2027-01-01T19:32:09.7096781Z #9 3.557 The following additional packages will be installed:
+2027-01-01T19:32:09.7097236Z #9 3.557   git-man libcurl3t64-gnutls libcurl4-openssl-dev libcurl4t64 libexpat1
+2027-01-01T19:32:09.7097519Z 
+2027-01-01T19:32:09.7097945Z 
+2027-01-01T19:32:09.9321884Z [2027-01-01T19:32:09.931Z] #9 3.557   libexpat1-dev libjq1 libpython3-stdlib libpython3.12-minimal
+2027-01-01T19:32:09.9322384Z #9 3.558   libpython3.12-stdlib libssl-dev libssl3t64 libyaml-0-2 media-types
+2027-01-01T19:32:09.9322640Z #9 3.558   python3-minimal python3.12 python3.12-minimal
+2027-01-01T19:32:09.9322845Z #9 3.559 Suggested packages:
+2027-01-01T19:32:09.9323073Z #9 3.559   git-daemon-run | git-daemon-sysvinit git-doc git-email git-gui gitk gitweb
+2027-01-01T19:32:09.9323364Z #9 3.559   git-cvs git-mediawiki git-svn libcurl4-doc libidn-dev libkrb5-dev
+2027-01-01T19:32:09.9323678Z #9 3.559   libldap2-dev librtmp-dev libssh2-1-dev pkg-config libssl-doc python3-doc
+2027-01-01T19:32:09.9323983Z #9 3.559   python3-tk python3-venv python3.12-venv python3.12-doc binfmt-support
+2027-01-01T19:32:09.9324268Z #9 3.629 The following NEW packages will be installed:
+2027-01-01T19:32:09.9324402Z 
+2027-01-01T19:32:09.9324469Z [2027-01-01T19:32:09.931Z] 
+2027-01-01T19:32:09.9324703Z #9 3.629   libpython3-stdlib libpython3.12-minimal libpython3.12-stdlib libyaml-0-2
+2027-01-01T19:32:09.9324990Z #9 3.629   media-types python3 python3-minimal python3-yaml python3.12
+2027-01-01T19:32:09.9325207Z #9 3.629   python3.12-minimal shellcheck
+2027-01-01T19:32:09.9325389Z #9 3.629 The following packages will be upgraded:
+2027-01-01T19:32:09.9325645Z #9 3.630   ca-certificates curl git git-man jq libcurl3t64-gnutls libcurl4-openssl-dev
+2027-01-01T19:32:09.9325950Z #9 3.630   libcurl4t64 libexpat1 libexpat1-dev libjq1 libssl-dev libssl3t64 openssl
+2027-01-01T19:32:09.9326126Z 
+2027-01-01T19:32:09.9326129Z 
+2027-01-01T19:32:10.1633128Z [2027-01-01T19:32:10.162Z] #9 4.011 14 upgraded, 11 newly installed, 0 to remove and 89 not upgraded.
+2027-01-01T19:32:10.1633562Z #9 4.011 Need to get 21.1 MB of archives.
+2027-01-01T19:32:10.1633829Z #9 4.011 After this operation, 43.9 MB of additional disk space will be used.
+2027-01-01T19:32:10.1634220Z #9 4.011 Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libssl-dev amd64 3.0.13-0ubuntu3.18 [2410 kB]
+2027-01-01T19:32:10.1634463Z 
+2027-01-01T19:32:10.1634466Z 
+2027-01-01T19:32:11.2139165Z [2027-01-01T19:32:11.213Z] #9 5.062 Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libssl3t64 amd64 3.0.13-0ubuntu3.18 [1945 kB]
+2027-01-01T19:32:11.2139661Z 
+2027-01-01T19:32:11.2139664Z 
+2027-01-01T19:32:11.3461676Z [2027-01-01T19:32:11.345Z] #9 5.129 Get:3 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3.12-minimal amd64 3.12.3-1ubuntu0.19 [845 kB]
+2027-01-01T19:32:11.3462229Z #9 5.194 Get:4 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libexpat1-dev amd64 2.6.1-2ubuntu0.10 [152 kB]
+2027-01-01T19:32:11.3462472Z 
+2027-01-01T19:32:11.3462475Z 
+2027-01-01T19:32:11.4584887Z [2027-01-01T19:32:11.457Z] #9 5.199 Get:5 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libexpat1 amd64 2.6.1-2ubuntu0.10 [104 kB]
+2027-01-01T19:32:11.4585629Z #9 5.203 Get:6 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3.12-minimal amd64 3.12.3-1ubuntu0.19 [2334 kB]
+2027-01-01T19:32:11.4586075Z #9 5.306 Get:7 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-minimal amd64 3.12.3-0ubuntu2.1 [27.4 kB]
+2027-01-01T19:32:11.4586317Z 
+2027-01-01T19:32:11.4586320Z 
+2027-01-01T19:32:11.5785951Z [2027-01-01T19:32:11.578Z] #9 5.306 Get:8 http://archive.ubuntu.com/ubuntu noble/main amd64 media-types all 10.1.0 [27.5 kB]
+2027-01-01T19:32:11.5790531Z #9 5.307 Get:9 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3.12-stdlib amd64 3.12.3-1ubuntu0.19 [2073 kB]
+2027-01-01T19:32:11.5790979Z #9 5.377 Get:10 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3.12 amd64 3.12.3-1ubuntu0.19 [651 kB]
+2027-01-01T19:32:11.5791407Z #9 5.426 Get:11 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3-stdlib amd64 3.12.3-0ubuntu2.1 [10.1 kB]
+2027-01-01T19:32:11.5791694Z 
+2027-01-01T19:32:11.5791697Z 
+2027-01-01T19:32:11.6982945Z [2027-01-01T19:32:11.697Z] #9 5.427 Get:12 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3 amd64 3.12.3-0ubuntu2.1 [23.0 kB]
+2027-01-01T19:32:11.6983469Z #9 5.427 Get:13 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 openssl amd64 3.0.13-0ubuntu3.18 [1002 kB]
+2027-01-01T19:32:11.6983903Z #9 5.458 Get:14 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 ca-certificates all 20261130ubuntu0.24.04.1 [131 kB]
+2027-01-01T19:32:11.6984351Z #9 5.466 Get:15 http://archive.ubuntu.com/ubuntu noble/main amd64 libyaml-0-2 amd64 0.2.5-1build1 [51.5 kB]
+2027-01-01T19:32:11.6984747Z #9 5.546 Get:16 http://archive.ubuntu.com/ubuntu noble/main amd64 python3-yaml amd64 6.0.1-2build2 [123 kB]
+2027-01-01T19:32:11.6984985Z 
+2027-01-01T19:32:11.6984988Z 
+2027-01-01T19:32:11.8180701Z [2027-01-01T19:32:11.817Z] #9 5.547 Get:17 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libcurl4-openssl-dev amd64 8.5.0-2ubuntu10.18 [447 kB]
+2027-01-01T19:32:11.8181345Z #9 5.553 Get:18 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 curl amd64 8.5.0-2ubuntu10.18 [226 kB]
+2027-01-01T19:32:11.8181751Z #9 5.557 Get:19 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libcurl4t64 amd64 8.5.0-2ubuntu10.18 [345 kB]
+2027-01-01T19:32:11.8182180Z #9 5.666 Get:20 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libcurl3t64-gnutls amd64 8.5.0-2ubuntu10.18 [337 kB]
+2027-01-01T19:32:11.8182427Z 
+2027-01-01T19:32:11.8182435Z 
+2027-01-01T19:32:11.9715915Z [2027-01-01T19:32:11.971Z] #9 5.670 Get:21 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 git-man all 1:2.43.0-1ubuntu7.5 [1101 kB]
+2027-01-01T19:32:11.9716428Z #9 5.686 Get:22 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 git amd64 1:2.43.0-1ubuntu7.5 [3687 kB]
+2027-01-01T19:32:11.9716843Z #9 5.819 Get:23 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 jq amd64 1.7.1-3ubuntu0.24.04.4 [65.8 kB]
+2027-01-01T19:32:11.9717113Z 
+2027-01-01T19:32:11.9717117Z 
+2027-01-01T19:32:12.1241469Z [2027-01-01T19:32:12.123Z] #9 5.820 Get:24 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libjq1 amd64 1.7.1-3ubuntu0.24.04.4 [144 kB]
+2027-01-01T19:32:12.1241957Z #9 5.822 Get:25 http://archive.ubuntu.com/ubuntu noble/universe amd64 shellcheck amd64 0.9.0-1 [2845 kB]
+2027-01-01T19:32:12.1242171Z 
+2027-01-01T19:32:12.1242173Z 
+2027-01-01T19:32:12.7246061Z [2027-01-01T19:32:12.724Z] #9 6.572 Preconfiguring packages ...
+2027-01-01T19:32:12.7246363Z 
+2027-01-01T19:32:12.7246367Z 
+2027-01-01T19:32:13.0602660Z [2027-01-01T19:32:13.059Z] #9 6.908 Fetched 21.1 MB in 2s (9158 kB/s)
+2027-01-01T19:32:13.0602883Z 
+2027-01-01T19:32:13.0602886Z 
+2027-01-01T19:32:13.2539684Z [2027-01-01T19:32:13.253Z] #9 6.938 (Reading database ... 
+2027-01-01T19:32:13.2540202Z (Reading database ... 5%
+2027-01-01T19:32:13.2540396Z (Reading database ... 10%
+2027-01-01T19:32:13.2540560Z (Reading database ... 15%
+2027-01-01T19:32:13.2541016Z (Reading database ... 20%
+2027-01-01T19:32:13.2541155Z (Reading database ... 25%
+2027-01-01T19:32:13.2541291Z (Reading database ... 30%
+2027-01-01T19:32:13.2541436Z (Reading database ... 35%
+2027-01-01T19:32:13.2541570Z (Reading database ... 40%
+2027-01-01T19:32:13.2541702Z (Reading database ... 45%
+2027-01-01T19:32:13.2541845Z (Reading database ... 50%
+2027-01-01T19:32:13.2541981Z (Reading database ... 55%
+2027-01-01T19:32:13.2542114Z (Reading database ... 60%
+2027-01-01T19:32:13.2542255Z (Reading database ... 65%
+2027-01-01T19:32:13.2542389Z (Reading database ... 70%
+2027-01-01T19:32:13.2542523Z (Reading database ... 75%
+2027-01-01T19:32:13.2542656Z (Reading database ... 80%
+2027-01-01T19:32:13.2542791Z (Reading database ... 85%
+2027-01-01T19:32:13.2542923Z (Reading database ... 90%
+2027-01-01T19:32:13.2543058Z (Reading database ... 95%
+2027-01-01T19:32:13.2543198Z (Reading database ... 100%
+2027-01-01T19:32:13.2543396Z (Reading database ... 20882 files and directories currently installed.)
+2027-01-01T19:32:13.2543677Z #9 6.950 Preparing to unpack .../libssl-dev_3.0.13-0ubuntu3.18_amd64.deb ...
+2027-01-01T19:32:13.2544083Z #9 6.952 Unpacking libssl-dev:amd64 (3.0.13-0ubuntu3.18) over (3.0.13-0ubuntu3.16) ...
+2027-01-01T19:32:13.2544270Z 
+2027-01-01T19:32:13.2544273Z 
+2027-01-01T19:32:13.3977044Z [2027-01-01T19:32:13.397Z] #9 7.246 Preparing to unpack .../libssl3t64_3.0.13-0ubuntu3.18_amd64.deb ...
+2027-01-01T19:32:13.3977356Z 
+2027-01-01T19:32:13.3977360Z 
+2027-01-01T19:32:13.5112991Z [2027-01-01T19:32:13.510Z] #9 7.248 Unpacking libssl3t64:amd64 (3.0.13-0ubuntu3.18) over (3.0.13-0ubuntu3.16) ...
+2027-01-01T19:32:13.5113355Z #9 7.341 Setting up libssl3t64:amd64 (3.0.13-0ubuntu3.18) ...
+2027-01-01T19:32:13.5113620Z #9 7.359 Selecting previously unselected package libpython3.12-minimal:amd64.
+2027-01-01T19:32:13.5113862Z #9 7.359 (Reading database ... 
+2027-01-01T19:32:13.5113960Z 
+2027-01-01T19:32:13.6130625Z [2027-01-01T19:32:13.612Z] (Reading database ... 5%
+2027-01-01T19:32:13.6131003Z (Reading database ... 10%
+2027-01-01T19:32:13.6131266Z (Reading database ... 15%
+2027-01-01T19:32:13.6131601Z (Reading database ... 20%
+2027-01-01T19:32:13.6131844Z (Reading database ... 25%
+2027-01-01T19:32:13.6132059Z (Reading database ... 30%
+2027-01-01T19:32:13.6132275Z (Reading database ... 35%
+2027-01-01T19:32:13.6132492Z (Reading database ... 40%
+2027-01-01T19:32:13.6132704Z (Reading database ... 45%
+2027-01-01T19:32:13.6132917Z (Reading database ... 50%
+2027-01-01T19:32:13.6133131Z (Reading database ... 55%
+2027-01-01T19:32:13.6133347Z (Reading database ... 60%
+2027-01-01T19:32:13.6133562Z (Reading database ... 65%
+2027-01-01T19:32:13.6133777Z (Reading database ... 70%
+2027-01-01T19:32:13.6133992Z (Reading database ... 75%
+2027-01-01T19:32:13.6134213Z (Reading database ... 80%
+2027-01-01T19:32:13.6134423Z (Reading database ... 85%
+2027-01-01T19:32:13.6134641Z (Reading database ... 90%
+2027-01-01T19:32:13.6134856Z (Reading database ... 95%
+2027-01-01T19:32:13.6135074Z (Reading database ... 100%
+2027-01-01T19:32:13.6135406Z (Reading database ... 20882 files and directories currently installed.)
+2027-01-01T19:32:13.6135894Z #9 7.368 Preparing to unpack .../libpython3.12-minimal_3.12.3-1ubuntu0.19_amd64.deb ...
+2027-01-01T19:32:13.6136354Z #9 7.369 Unpacking libpython3.12-minimal:amd64 (3.12.3-1ubuntu0.19) ...
+2027-01-01T19:32:13.6136778Z #9 7.426 Preparing to unpack .../libexpat1-dev_2.6.1-2ubuntu0.10_amd64.deb ...
+2027-01-01T19:32:13.6137256Z #9 7.428 Unpacking libexpat1-dev:amd64 (2.6.1-2ubuntu0.10) over (2.6.1-2ubuntu0.6) ...
+2027-01-01T19:32:13.6137703Z #9 7.459 Preparing to unpack .../libexpat1_2.6.1-2ubuntu0.10_amd64.deb ...
+2027-01-01T19:32:13.6138139Z #9 7.461 Unpacking libexpat1:amd64 (2.6.1-2ubuntu0.10) over (2.6.1-2ubuntu0.6) ...
+2027-01-01T19:32:13.6138407Z 
+2027-01-01T19:32:13.6138496Z [2027-01-01T19:32:13.612Z] 
+2027-01-01T19:32:13.6138638Z 
+2027-01-01T19:32:13.6138641Z 
+2027-01-01T19:32:13.8360570Z [2027-01-01T19:32:13.835Z] #9 7.480 Selecting previously unselected package python3.12-minimal.
+2027-01-01T19:32:13.8361548Z #9 7.483 Preparing to unpack .../python3.12-minimal_3.12.3-1ubuntu0.19_amd64.deb ...
+2027-01-01T19:32:13.8362051Z #9 7.487 Unpacking python3.12-minimal (3.12.3-1ubuntu0.19) ...
+2027-01-01T19:32:13.8362508Z #9 7.528 Setting up libpython3.12-minimal:amd64 (3.12.3-1ubuntu0.19) ...
+2027-01-01T19:32:13.8362937Z #9 7.532 Setting up libexpat1:amd64 (2.6.1-2ubuntu0.10) ...
+2027-01-01T19:32:13.8363734Z #9 7.534 Setting up python3.12-minimal (3.12.3-1ubuntu0.19) ...
+2027-01-01T19:32:13.8364137Z 
+2027-01-01T19:32:13.8364141Z 
+2027-01-01T19:32:14.1552680Z [2027-01-01T19:32:14.154Z] #9 8.003 Selecting previously unselected package python3-minimal.
+2027-01-01T19:32:14.1553123Z #9 8.003 (Reading database ... 
+2027-01-01T19:32:14.1553275Z 
+2027-01-01T19:32:14.2944951Z [2027-01-01T19:32:14.294Z] (Reading database ... 5%
+2027-01-01T19:32:14.2945536Z (Reading database ... 10%
+2027-01-01T19:32:14.2945761Z (Reading database ... 15%
+2027-01-01T19:32:14.2945998Z (Reading database ... 20%
+2027-01-01T19:32:14.2946268Z (Reading database ... 25%
+2027-01-01T19:32:14.2946495Z (Reading database ... 30%
+2027-01-01T19:32:14.2946699Z (Reading database ... 35%
+2027-01-01T19:32:14.2947170Z (Reading database ... 40%
+2027-01-01T19:32:14.2947381Z (Reading database ... 45%
+2027-01-01T19:32:14.2947582Z (Reading database ... 50%
+2027-01-01T19:32:14.2947785Z (Reading database ... 55%
+2027-01-01T19:32:14.2947928Z (Reading database ... 60%
+2027-01-01T19:32:14.2948064Z (Reading database ... 65%
+2027-01-01T19:32:14.2948199Z (Reading database ... 70%
+2027-01-01T19:32:14.2948332Z (Reading database ... 75%
+2027-01-01T19:32:14.2948471Z (Reading database ... 80%
+2027-01-01T19:32:14.2948609Z (Reading database ... 85%
+2027-01-01T19:32:14.2948746Z (Reading database ... 90%
+2027-01-01T19:32:14.2948883Z (Reading database ... 95%
+2027-01-01T19:32:14.2949019Z (Reading database ... 100%
+2027-01-01T19:32:14.2949229Z (Reading database ... 21193 files and directories currently installed.)
+2027-01-01T19:32:14.2949530Z #9 8.014 Preparing to unpack .../python3-minimal_3.12.3-0ubuntu2.1_amd64.deb ...
+2027-01-01T19:32:14.2949789Z #9 8.015 Unpacking python3-minimal (3.12.3-0ubuntu2.1) ...
+2027-01-01T19:32:14.2950372Z #9 8.030 Selecting previously unselected package media-types.
+2027-01-01T19:32:14.2950607Z #9 8.034 Preparing to unpack .../media-types_10.1.0_all.deb ...
+2027-01-01T19:32:14.2950814Z #9 8.050 Unpacking media-types (10.1.0) ...
+2027-01-01T19:32:14.2951040Z #9 8.064 Selecting previously unselected package libpython3.12-stdlib:amd64.
+2027-01-01T19:32:14.2951331Z #9 8.068 Preparing to unpack .../libpython3.12-stdlib_3.12.3-1ubuntu0.19_amd64.deb ...
+2027-01-01T19:32:14.2951615Z #9 8.069 Unpacking libpython3.12-stdlib:amd64 (3.12.3-1ubuntu0.19) ...
+2027-01-01T19:32:14.2951858Z #9 8.142 Selecting previously unselected package python3.12.
+2027-01-01T19:32:14.2951995Z 
+2027-01-01T19:32:14.2951998Z 
+2027-01-01T19:32:14.4599650Z [2027-01-01T19:32:14.459Z] #9 8.146 Preparing to unpack .../python3.12_3.12.3-1ubuntu0.19_amd64.deb ...
+2027-01-01T19:32:14.4600258Z #9 8.147 Unpacking python3.12 (3.12.3-1ubuntu0.19) ...
+2027-01-01T19:32:14.4600499Z #9 8.163 Selecting previously unselected package libpython3-stdlib:amd64.
+2027-01-01T19:32:14.4600796Z #9 8.167 Preparing to unpack .../libpython3-stdlib_3.12.3-0ubuntu2.1_amd64.deb ...
+2027-01-01T19:32:14.4601057Z #9 8.167 Unpacking libpython3-stdlib:amd64 (3.12.3-0ubuntu2.1) ...
+2027-01-01T19:32:14.4601296Z #9 8.186 Setting up python3-minimal (3.12.3-0ubuntu2.1) ...
+2027-01-01T19:32:14.4601508Z #9 8.308 Selecting previously unselected package python3.
+2027-01-01T19:32:14.4601695Z #9 8.308 (Reading database ... 
+2027-01-01T19:32:14.4601789Z 
+2027-01-01T19:32:14.6661213Z [2027-01-01T19:32:14.665Z] (Reading database ... 5%
+2027-01-01T19:32:14.6661522Z (Reading database ... 10%
+2027-01-01T19:32:14.6661681Z (Reading database ... 15%
+2027-01-01T19:32:14.6661826Z (Reading database ... 20%
+2027-01-01T19:32:14.6661967Z (Reading database ... 25%
+2027-01-01T19:32:14.6662106Z (Reading database ... 30%
+2027-01-01T19:32:14.6662708Z (Reading database ... 35%
+2027-01-01T19:32:14.6662906Z (Reading database ... 40%
+2027-01-01T19:32:14.6663100Z (Reading database ... 45%
+2027-01-01T19:32:14.6663310Z (Reading database ... 50%
+2027-01-01T19:32:14.6663504Z (Reading database ... 55%
+2027-01-01T19:32:14.6663707Z (Reading database ... 60%
+2027-01-01T19:32:14.6663901Z (Reading database ... 65%
+2027-01-01T19:32:14.6664098Z (Reading database ... 70%
+2027-01-01T19:32:14.6664296Z (Reading database ... 75%
+2027-01-01T19:32:14.6664497Z (Reading database ... 80%
+2027-01-01T19:32:14.6664700Z (Reading database ... 85%
+2027-01-01T19:32:14.6664901Z (Reading database ... 90%
+2027-01-01T19:32:14.6665102Z (Reading database ... 95%
+2027-01-01T19:32:14.6665307Z (Reading database ... 100%
+2027-01-01T19:32:14.6665594Z (Reading database ... 21626 files and directories currently installed.)
+2027-01-01T19:32:14.6665997Z #9 8.317 Preparing to unpack .../00-python3_3.12.3-0ubuntu2.1_amd64.deb ...
+2027-01-01T19:32:14.6666385Z #9 8.321 Unpacking python3 (3.12.3-0ubuntu2.1) ...
+2027-01-01T19:32:14.6666692Z #9 8.339 Preparing to unpack .../01-openssl_3.0.13-0ubuntu3.18_amd64.deb ...
+2027-01-01T19:32:14.6667355Z #9 8.341 Unpacking openssl (3.0.13-0ubuntu3.18) over (3.0.13-0ubuntu3.16) ...
+2027-01-01T19:32:14.6667648Z #9 8.378 Preparing to unpack .../02-ca-certificates_20261130ubuntu0.24.04.1_all.deb ...
+2027-01-01T19:32:14.6667973Z #9 8.380 Unpacking ca-certificates (20261130ubuntu0.24.04.1) over (20260816ubuntu0.24.04.2) ...
+2027-01-01T19:32:14.6668268Z #9 8.513 Selecting previously unselected package libyaml-0-2:amd64.
+2027-01-01T19:32:14.6668421Z 
+2027-01-01T19:32:14.6668424Z 
+2027-01-01T19:32:14.7793212Z [2027-01-01T19:32:14.778Z] #9 8.517 Preparing to unpack .../03-libyaml-0-2_0.2.5-1build1_amd64.deb ...
+2027-01-01T19:32:14.7793885Z #9 8.518 Unpacking libyaml-0-2:amd64 (0.2.5-1build1) ...
+2027-01-01T19:32:14.7794329Z #9 8.531 Selecting previously unselected package python3-yaml.
+2027-01-01T19:32:14.7794720Z #9 8.535 Preparing to unpack .../04-python3-yaml_6.0.1-2build2_amd64.deb ...
+2027-01-01T19:32:14.7795116Z #9 8.535 Unpacking python3-yaml (6.0.1-2build2) ...
+2027-01-01T19:32:14.7795387Z #9 8.555 Preparing to unpack .../05-libcurl4-openssl-dev_8.5.0-2ubuntu10.18_amd64.deb ...
+2027-01-01T19:32:14.7795719Z #9 8.557 Unpacking libcurl4-openssl-dev:amd64 (8.5.0-2ubuntu10.18) over (8.5.0-2ubuntu10.16) ...
+2027-01-01T19:32:14.7796018Z #9 8.597 Preparing to unpack .../06-curl_8.5.0-2ubuntu10.18_amd64.deb ...
+2027-01-01T19:32:14.7796268Z #9 8.627 Unpacking curl (8.5.0-2ubuntu10.18) over (8.5.0-2ubuntu10.16) ...
+2027-01-01T19:32:14.7796420Z 
+2027-01-01T19:32:14.7796423Z 
+2027-01-01T19:32:14.8994301Z [2027-01-01T19:32:14.899Z] #9 8.652 Preparing to unpack .../07-libcurl4t64_8.5.0-2ubuntu10.18_amd64.deb ...
+2027-01-01T19:32:14.8994985Z #9 8.653 Unpacking libcurl4t64:amd64 (8.5.0-2ubuntu10.18) over (8.5.0-2ubuntu10.16) ...
+2027-01-01T19:32:14.8995460Z #9 8.677 Preparing to unpack .../08-libcurl3t64-gnutls_8.5.0-2ubuntu10.18_amd64.deb ...
+2027-01-01T19:32:14.8995943Z #9 8.692 Unpacking libcurl3t64-gnutls:amd64 (8.5.0-2ubuntu10.18) over (8.5.0-2ubuntu10.16) ...
+2027-01-01T19:32:14.8996455Z #9 8.715 Preparing to unpack .../09-git-man_1%3a2.43.0-1ubuntu7.5_all.deb ...
+2027-01-01T19:32:14.8996836Z #9 8.717 Unpacking git-man (1:2.43.0-1ubuntu7.5) over (1:2.43.0-1ubuntu7.4) ...
+2027-01-01T19:32:14.8997104Z #9 8.747 Preparing to unpack .../10-git_1%3a2.43.0-1ubuntu7.5_amd64.deb ...
+2027-01-01T19:32:14.8997266Z 
+2027-01-01T19:32:14.8997269Z 
+2027-01-01T19:32:15.0623570Z [2027-01-01T19:32:15.062Z] #9 8.760 Unpacking git (1:2.43.0-1ubuntu7.5) over (1:2.43.0-1ubuntu7.4) ...
+2027-01-01T19:32:15.0623820Z 
+2027-01-01T19:32:15.0623824Z 
+2027-01-01T19:32:15.3287150Z [2027-01-01T19:32:15.328Z] #9 9.177 Preparing to unpack .../11-jq_1.7.1-3ubuntu0.24.04.4_amd64.deb ...
+2027-01-01T19:32:15.3287396Z 
+2027-01-01T19:32:15.3287400Z 
+2027-01-01T19:32:15.4332720Z [2027-01-01T19:32:15.432Z] #9 9.178 Unpacking jq (1.7.1-3ubuntu0.24.04.4) over (1.7.1-3ubuntu0.24.04.2) ...
+2027-01-01T19:32:15.4333565Z #9 9.197 Preparing to unpack .../12-libjq1_1.7.1-3ubuntu0.24.04.4_amd64.deb ...
+2027-01-01T19:32:15.4334254Z #9 9.198 Unpacking libjq1:amd64 (1.7.1-3ubuntu0.24.04.4) over (1.7.1-3ubuntu0.24.04.2) ...
+2027-01-01T19:32:15.4334642Z #9 9.213 Selecting previously unselected package shellcheck.
+2027-01-01T19:32:15.4334981Z #9 9.217 Preparing to unpack .../13-shellcheck_0.9.0-1_amd64.deb ...
+2027-01-01T19:32:15.4335196Z #9 9.217 Unpacking shellcheck (0.9.0-1) ...
+2027-01-01T19:32:15.4335429Z #9 9.281 Setting up media-types (10.1.0) ...
+2027-01-01T19:32:15.4335597Z 
+2027-01-01T19:32:15.4335601Z 
+2027-01-01T19:32:15.5916524Z [2027-01-01T19:32:15.591Z] #9 9.284 Setting up libpython3.12-stdlib:amd64 (3.12.3-1ubuntu0.19) ...
+2027-01-01T19:32:15.5916874Z #9 9.285 Setting up libcurl4t64:amd64 (8.5.0-2ubuntu10.18) ...
+2027-01-01T19:32:15.5917103Z #9 9.287 Setting up libjq1:amd64 (1.7.1-3ubuntu0.24.04.4) ...
+2027-01-01T19:32:15.5917317Z #9 9.288 Setting up libyaml-0-2:amd64 (0.2.5-1build1) ...
+2027-01-01T19:32:15.5917526Z #9 9.290 Setting up python3.12 (3.12.3-1ubuntu0.19) ...
+2027-01-01T19:32:15.5917683Z 
+2027-01-01T19:32:15.5917686Z 
+2027-01-01T19:32:15.9674449Z [2027-01-01T19:32:15.967Z] #9 9.815 Setting up libcurl3t64-gnutls:amd64 (8.5.0-2ubuntu10.18) ...
+2027-01-01T19:32:15.9674960Z 
+2027-01-01T19:32:15.9675144Z 
+2027-01-01T19:32:16.0894715Z [2027-01-01T19:32:16.089Z] #9 9.817 Setting up shellcheck (0.9.0-1) ...
+2027-01-01T19:32:16.0895033Z #9 9.819 Setting up libexpat1-dev:amd64 (2.6.1-2ubuntu0.10) ...
+2027-01-01T19:32:16.0895281Z #9 9.820 Setting up libcurl4-openssl-dev:amd64 (8.5.0-2ubuntu10.18) ...
+2027-01-01T19:32:16.0895523Z #9 9.822 Setting up libssl-dev:amd64 (3.0.13-0ubuntu3.18) ...
+2027-01-01T19:32:16.0895725Z #9 9.824 Setting up jq (1.7.1-3ubuntu0.24.04.4) ...
+2027-01-01T19:32:16.0895920Z #9 9.825 Setting up git-man (1:2.43.0-1ubuntu7.5) ...
+2027-01-01T19:32:16.0896119Z #9 9.827 Setting up curl (8.5.0-2ubuntu10.18) ...
+2027-01-01T19:32:16.0896310Z #9 9.828 Setting up openssl (3.0.13-0ubuntu3.18) ...
+2027-01-01T19:32:16.0896565Z #9 9.831 Setting up libpython3-stdlib:amd64 (3.12.3-0ubuntu2.1) ...
+2027-01-01T19:32:16.0896711Z 
+2027-01-01T19:32:16.0896784Z [2027-01-01T19:32:16.089Z] 
+2027-01-01T19:32:16.0896956Z #9 9.833 Setting up python3 (3.12.3-0ubuntu2.1) ...
+2027-01-01T19:32:16.0897168Z #9 9.937 Setting up ca-certificates (20261130ubuntu0.24.04.1) ...
+2027-01-01T19:32:16.0897309Z 
+2027-01-01T19:32:16.0897312Z 
+2027-01-01T19:32:17.0788332Z [2027-01-01T19:32:17.078Z] #9 10.93 Updating certificates in /etc/ssl/certs...
+2027-01-01T19:32:17.0788617Z 
+2027-01-01T19:32:17.0788620Z 
+2027-01-01T19:32:17.6265756Z [2027-01-01T19:32:17.626Z] #9 11.47 rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2027-01-01T19:32:17.6266207Z 
+2027-01-01T19:32:17.6266211Z 
+2027-01-01T19:32:17.7517568Z [2027-01-01T19:32:17.751Z] #9 11.48 0 added, 8 removed; done.
+2027-01-01T19:32:17.7517868Z #9 11.48 Running hooks in /etc/ca-certificates/update.d...
+2027-01-01T19:32:17.7518061Z #9 11.48 done.
+2027-01-01T19:32:17.7518247Z #9 11.51 Setting up git (1:2.43.0-1ubuntu7.5) ...
+2027-01-01T19:32:17.7518446Z #9 11.51 Setting up python3-yaml (6.0.1-2build2) ...
+2027-01-01T19:32:17.7518682Z #9 11.60 Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2027-01-01T19:32:17.7518824Z 
+2027-01-01T19:32:17.7518827Z 
+2027-01-01T19:32:17.9351567Z [2027-01-01T19:32:17.934Z] #9 11.63 Processing triggers for man-db (2.12.0-4build2) ...
+2027-01-01T19:32:17.9351813Z 
+2027-01-01T19:32:17.9351816Z 
+2027-01-01T19:32:22.0286133Z [2027-01-01T19:32:22.028Z] #9 DONE 15.9s
+2027-01-01T19:32:22.0286718Z 
+2027-01-01T19:32:22.0286923Z 
+2027-01-01T19:32:22.1493629Z [2027-01-01T19:32:22.148Z] 
+2027-01-01T19:32:22.1495326Z #10 [dev_container_auto_added_stage_label 3/5] RUN set -eux; arch="$(dpkg --print-architecture)";     case "$arch" in       amd64) ocm_sha="8c163a8d3e047eedffa915440a3d1423166dd33edca650e82d1dfe8df25a83ac" ;;       arm64) ocm_sha="70feeb1934a20502fa388fdd1a0f44e132770ad29622b8364e4c5a454423f0a7" ;;       *) echo "unsupported arch: $arch" >&2; exit 1 ;;     esac;     curl -fsSL -o /tmp/ocm "https://github.com/open-component-model/open-component-model/releases/download/v0.26.0/ocm-linux-${arch}";     echo "${ocm_sha}  /tmp/ocm" | sha256sum -c -;     install -m 0755 /tmp/ocm /usr/local/bin/ocm;     rm -f /tmp/ocm;     ocm version
+2027-01-01T19:32:22.1497077Z #10 0.120 ++ dpkg --print-architecture
+2027-01-01T19:32:22.1497314Z 
+2027-01-01T19:32:22.1497448Z 
+2027-01-01T19:32:22.3013681Z [2027-01-01T19:32:22.301Z] #10 0.122 + arch=amd64
+2027-01-01T19:32:22.3013929Z #10 0.122 + case "$arch" in
+2027-01-01T19:32:22.3014168Z #10 0.122 + ocm_sha=8c163a8d3e047eedffa915440a3d1423166dd33edca650e82d1dfe8df25a83ac
+2027-01-01T19:32:22.3014622Z #10 0.122 + curl -fsSL -o /tmp/ocm https://github.com/open-component-model/open-component-model/releases/download/v0.26.0/ocm-linux-amd64
+2027-01-01T19:32:22.3014903Z 
+2027-01-01T19:32:22.3014906Z 
+2027-01-01T19:32:22.7303971Z [2027-01-01T19:32:22.730Z] #10 0.701 + echo '8c163a8d3e047eedffa915440a3d1423166dd33edca650e82d1dfe8df25a83ac  /tmp/ocm'
+2027-01-01T19:32:22.7304379Z 
+2027-01-01T19:32:22.7304590Z 
+2027-01-01T19:32:22.9629256Z [2027-01-01T19:32:22.962Z] #10 0.701 + sha256sum -c -
+2027-01-01T19:32:22.9629827Z #10 0.734 /tmp/ocm: OK
+2027-01-01T19:32:22.9630190Z #10 0.734 + install -m 0755 /tmp/ocm /usr/local/bin/ocm
+2027-01-01T19:32:22.9630384Z #10 0.750 + rm -f /tmp/ocm
+2027-01-01T19:32:22.9630526Z #10 0.760 + ocm version
+2027-01-01T19:32:22.9630675Z #10 0.784 OCM CLI (Open Component Model v2)
+2027-01-01T19:32:23.1020856Z #10 0.784   Version:  0.26.0
+2027-01-01T19:32:23.1021368Z 
+2027-01-01T19:32:23.1021373Z 
+2027-01-01T19:32:23.1021489Z [2027-01-01T19:32:23.101Z] #10 DONE 1.1s
+2027-01-01T19:32:23.1021670Z 
+2027-01-01T19:32:23.1021804Z 
+2027-01-01T19:32:23.2175155Z [2027-01-01T19:32:23.217Z] 
+2027-01-01T19:32:23.2176452Z #11 [dev_container_auto_added_stage_label 4/5] RUN set -eux; arch="$(dpkg --print-architecture)";     case "$arch" in       amd64) kind_sha="aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d" ;;       arm64) kind_sha="20022bee6cfcd5086cb7234d218e3454e6090022f2a8f55d1fa7fcf42c3867a2" ;;       *) echo "unsupported arch: $arch" >&2; exit 1 ;;     esac;     curl -fsSL -o /tmp/kind "https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-${arch}";     echo "${kind_sha}  /tmp/kind" | sha256sum -c -;     install -m 0755 /tmp/kind /usr/local/bin/kind;     rm -f /tmp/kind;     kind version
+2027-01-01T19:32:23.2177780Z #11 0.115 ++ dpkg --print-architecture
+2027-01-01T19:32:23.2177903Z 
+2027-01-01T19:32:23.2177906Z 
+2027-01-01T19:32:23.3694438Z [2027-01-01T19:32:23.369Z] #11 0.117 + arch=amd64
+2027-01-01T19:32:23.3695047Z #11 0.117 + case "$arch" in
+2027-01-01T19:32:23.3695553Z #11 0.117 + kind_sha=aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
+2027-01-01T19:32:23.3696158Z #11 0.117 + curl -fsSL -o /tmp/kind https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
+2027-01-01T19:32:23.3696525Z 
+2027-01-01T19:32:23.3696574Z 
+2027-01-01T19:32:23.4458096Z [2027-01-01T19:32:23.445Z] #11 0.343 + echo 'aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d  /tmp/kind'
+2027-01-01T19:32:23.4458508Z 
+2027-01-01T19:32:23.4458549Z 
+2027-01-01T19:32:23.6551014Z [2027-01-01T19:32:23.654Z] #11 0.343 + sha256sum -c -
+2027-01-01T19:32:23.6551327Z #11 0.350 /tmp/kind: OK
+2027-01-01T19:32:23.6551580Z #11 0.350 + install -m 0755 /tmp/kind /usr/local/bin/kind
+2027-01-01T19:32:23.6551868Z #11 0.355 + rm -f /tmp/kind
+2027-01-01T19:32:23.6552093Z #11 0.358 + kind version
+2027-01-01T19:32:23.6552321Z #11 0.360 kind v0.33.0 go1.26.7 linux/amd64
+2027-01-01T19:32:23.6552571Z #11 DONE 0.4s
+2027-01-01T19:32:23.6552684Z 
+2027-01-01T19:32:23.6554252Z #12 [dev_container_auto_added_stage_label 5/5] RUN set -eux;     arch="$(dpkg --print-architecture)";     case "$arch" in       amd64) sha="bb8d4e122bbd22224ecbbd519e0ef65d74e2468410f4293ad56926d1db769544" ;;       arm64) sha="08465ab8689552fa14cf595e83ce643f2a8576eb8b01251d7d7e5604302a82c6" ;;       *) echo "unsupported architecture: $arch"; exit 1 ;;     esac;     curl -fsSL "https://github.com/fluxcd/flux2/releases/download/v2.10.2/flux_2.10.2_linux_${arch}.tar.gz"       -o /tmp/flux.tar.gz;     echo "${sha}  /tmp/flux.tar.gz" | sha256sum -c -;     tar -xzf /tmp/flux.tar.gz -C /usr/local/bin flux;     rm /tmp/flux.tar.gz;     flux version --client
+2027-01-01T19:32:23.6555648Z #12 0.117 ++ dpkg --print-architecture
+2027-01-01T19:32:23.6555757Z 
+2027-01-01T19:32:23.6555760Z 
+2027-01-01T19:32:23.8071793Z [2027-01-01T19:32:23.806Z] #12 0.119 + arch=amd64
+2027-01-01T19:32:23.8072041Z #12 0.119 + case "$arch" in
+2027-01-01T19:32:23.8072270Z #12 0.119 + sha=bb8d4e122bbd22224ecbbd519e0ef65d74e2468410f4293ad56926d1db769544
+2027-01-01T19:32:23.8072701Z #12 0.119 + curl -fsSL https://github.com/fluxcd/flux2/releases/download/v2.10.2/flux_2.10.2_linux_amd64.tar.gz -o /tmp/flux.tar.gz
+2027-01-01T19:32:23.8072973Z 
+2027-01-01T19:32:23.8072976Z 
+2027-01-01T19:32:23.9980692Z [2027-01-01T19:32:23.997Z] #12 0.460 + echo 'bb8d4e122bbd22224ecbbd519e0ef65d74e2468410f4293ad56926d1db769544  /tmp/flux.tar.gz'
+2027-01-01T19:32:23.9981184Z #12 0.460 + sha256sum -c -
+2027-01-01T19:32:23.9981287Z 
+2027-01-01T19:32:23.9981643Z 
+2027-01-01T19:32:24.1655081Z [2027-01-01T19:32:24.165Z] #12 0.477 /tmp/flux.tar.gz: OK
+2027-01-01T19:32:24.1655467Z #12 0.477 + tar -xzf /tmp/flux.tar.gz -C /usr/local/bin flux
+2027-01-01T19:32:24.1655683Z 
+2027-01-01T19:32:24.1655687Z 
+2027-01-01T19:32:24.4033100Z [2027-01-01T19:32:24.402Z] #12 0.865 + rm /tmp/flux.tar.gz
+2027-01-01T19:32:24.4033315Z 
+2027-01-01T19:32:24.4033319Z 
+2027-01-01T19:32:24.5835363Z [2027-01-01T19:32:24.583Z] #12 0.871 + flux version --client
+2027-01-01T19:32:24.5835626Z #12 0.895 flux: v2.10.2
+2027-01-01T19:32:24.5835721Z 
+2027-01-01T19:32:24.5835724Z 
+2027-01-01T19:32:24.8613586Z [2027-01-01T19:32:24.861Z] #12 DONE 1.3s
+2027-01-01T19:32:24.8613770Z 
+2027-01-01T19:32:24.8613773Z 
+2027-01-01T19:32:25.0057503Z [2027-01-01T19:32:25.005Z] 
+2027-01-01T19:32:25.0058943Z #13 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+2027-01-01T19:32:25.0059855Z #13 DONE 0.0s
+2027-01-01T19:32:25.0060426Z 
+2027-01-01T19:32:25.0060754Z #14 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+2027-01-01T19:32:25.0061312Z 
+2027-01-01T19:32:25.0061428Z 
+2027-01-01T19:32:25.0061844Z [2027-01-01T19:32:25.005Z] #14 DONE 0.1s
+2027-01-01T19:32:25.0062114Z 
+2027-01-01T19:32:25.0062572Z #15 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+2027-01-01T19:32:25.0063009Z 
+2027-01-01T19:32:25.0063125Z 
+2027-01-01T19:32:25.1976724Z [2027-01-01T19:32:25.197Z] #15 DONE 0.1s
+2027-01-01T19:32:25.1976987Z 
+2027-01-01T19:32:25.1977404Z #16 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+2027-01-01T19:32:25.1977895Z #16 DONE 0.0s
+2027-01-01T19:32:25.1977967Z 
+2027-01-01T19:32:25.1978014Z 
+2027-01-01T19:32:25.1978016Z 
+2027-01-01T19:32:25.1978924Z [2027-01-01T19:32:25.197Z] #17 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'root' || grep -E '^root|^[^:]*:[^:]*:root:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'vscode' || grep -E '^vscode|^[^:]*:[^:]*:vscode:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+2027-01-01T19:32:25.1980733Z 
+2027-01-01T19:32:25.1980737Z 
+2027-01-01T19:32:25.2042088Z [2027-01-01T19:32:25.203Z] #17 DONE 0.2s
+2027-01-01T19:32:25.2042366Z 
+2027-01-01T19:32:25.2042442Z 
+2027-01-01T19:32:25.3286338Z [2027-01-01T19:32:25.328Z] 
+2027-01-01T19:32:25.3287649Z #18 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=docker-outside-of-docker_0,target=/tmp/build-features-src/docker-outside-of-docker_0     cp -ar /tmp/build-features-src/docker-outside-of-docker_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/docker-outside-of-docker_0  && cd /tmp/dev-container-features/docker-outside-of-docker_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/docker-outside-of-docker_0
+2027-01-01T19:32:25.3289146Z #18 0.123 ===========================================================================
+2027-01-01T19:32:25.3289392Z #18 0.123 Feature       : Docker (docker-outside-of-docker)
+2027-01-01T19:32:25.3289861Z #18 0.123 Description   : Re-use the host docker socket, adding the Docker CLI to a container. Feature invokes a script to enable using a forwarded Docker socket within a container to run Docker commands.
+2027-01-01T19:32:25.3290628Z #18 0.123 Id            : ghcr.io/devcontainers/features/docker-outside-of-docker
+2027-01-01T19:32:25.3290851Z #18 0.123 Version       : 1.10.3
+2027-01-01T19:32:25.3291144Z #18 0.123 Documentation : https://github.com/devcontainers/features/tree/main/src/docker-outside-of-docker
+2027-01-01T19:32:25.3291560Z #18 0.123 Options       :
+2027-01-01T19:32:25.3291713Z #18 0.123     VERSION="latest"
+2027-01-01T19:32:25.3291862Z #18 0.123     MOBY="false"
+2027-01-01T19:32:25.3292010Z #18 0.123     MOBYBUILDXVERSION="latest"
+2027-01-01T19:32:25.3292189Z #18 0.123     DOCKERDASHCOMPOSEVERSION="none"
+2027-01-01T19:32:25.3292376Z #18 0.123     INSTALLDOCKERBUILDX="false"
+2027-01-01T19:32:25.3292556Z #18 0.123     INSTALLDOCKERCOMPOSESWITCH="false"
+2027-01-01T19:32:25.3292757Z #18 0.123     SOCKETPATH="/var/run/docker-host.sock"
+2027-01-01T19:32:25.3292962Z #18 0.123 ===========================================================================
+2027-01-01T19:32:25.3293105Z 
+2027-01-01T19:32:25.3293108Z 
+2027-01-01T19:32:25.4949317Z [2027-01-01T19:32:25.494Z] #18 0.138 Updating certificates in /etc/ssl/certs...
+2027-01-01T19:32:25.4949683Z 
+2027-01-01T19:32:25.4949732Z 
+2027-01-01T19:32:25.6907416Z [2027-01-01T19:32:25.690Z] #18 0.485 0 added, 0 removed; done.
+2027-01-01T19:32:25.6907891Z #18 0.485 Running hooks in /etc/ca-certificates/update.d...
+2027-01-01T19:32:25.6908105Z 
+2027-01-01T19:32:25.6908109Z 
+2027-01-01T19:32:25.8461950Z [2027-01-01T19:32:25.845Z] #18 0.486 done.
+2027-01-01T19:32:25.8462408Z #18 0.490 Distro codename  'noble'  matched filter  'trixie bookworm buster bullseye bionic focal hirsute impish jammy noble plucky resolute'
+2027-01-01T19:32:25.8462697Z 
+2027-01-01T19:32:25.8462700Z 
+2027-01-01T19:32:25.9145885Z [2027-01-01T19:32:25.914Z] #18 0.709 Get:1 https://download.docker.com/linux/ubuntu noble InRelease [48.5 kB]
+2027-01-01T19:32:25.9146157Z 
+2027-01-01T19:32:25.9146160Z 
+2027-01-01T19:32:26.1171642Z [2027-01-01T19:32:26.116Z] #18 0.712 Get:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2027-01-01T19:32:26.1172084Z #18 0.778 Get:3 https://download.docker.com/linux/ubuntu noble/stable amd64 Packages [93.8 kB]
+2027-01-01T19:32:26.1172443Z #18 0.911 Get:4 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+2027-01-01T19:32:26.1172610Z 
+2027-01-01T19:32:26.1172613Z 
+2027-01-01T19:32:26.3110908Z [2027-01-01T19:32:26.310Z] #18 0.955 Get:5 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1662 kB]
+2027-01-01T19:32:26.3111384Z 
+2027-01-01T19:32:26.3111389Z 
+2027-01-01T19:32:26.3905880Z [2027-01-01T19:32:26.390Z] #18 1.185 Get:6 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1649 kB]
+2027-01-01T19:32:26.3906192Z 
+2027-01-01T19:32:26.3906196Z 
+2027-01-01T19:32:26.5708909Z [2027-01-01T19:32:26.570Z] #18 1.214 Get:7 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [55.7 kB]
+2027-01-01T19:32:26.5709392Z #18 1.214 Get:8 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [2524 kB]
+2027-01-01T19:32:26.5709600Z 
+2027-01-01T19:32:26.5709603Z 
+2027-01-01T19:32:26.6902481Z [2027-01-01T19:32:26.689Z] #18 1.484 Get:9 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2027-01-01T19:32:26.6903008Z 
+2027-01-01T19:32:26.6903011Z 
+2027-01-01T19:32:26.8329858Z [2027-01-01T19:32:26.832Z] #18 1.627 Get:10 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2027-01-01T19:32:26.8330687Z 
+2027-01-01T19:32:26.8330691Z 
+2027-01-01T19:32:26.9758835Z [2027-01-01T19:32:26.975Z] #18 1.770 Get:11 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+2027-01-01T19:32:26.9759289Z 
+2027-01-01T19:32:26.9759294Z 
+2027-01-01T19:32:27.1616871Z [2027-01-01T19:32:27.161Z] #18 1.805 Get:12 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
+2027-01-01T19:32:27.1617154Z 
+2027-01-01T19:32:27.1617158Z 
+2027-01-01T19:32:27.6583604Z [2027-01-01T19:32:27.657Z] #18 2.452 Get:13 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+2027-01-01T19:32:27.6584029Z 
+2027-01-01T19:32:27.6584033Z 
+2027-01-01T19:32:27.9043906Z [2027-01-01T19:32:27.903Z] #18 2.539 Get:14 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+2027-01-01T19:32:27.9044645Z #18 2.540 Get:15 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2655 kB]
+2027-01-01T19:32:27.9045746Z #18 2.548 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1974 kB]
+2027-01-01T19:32:27.9046074Z 
+2027-01-01T19:32:27.9046078Z 
+2027-01-01T19:32:27.9754620Z [2027-01-01T19:32:27.975Z] #18 2.769 Get:17 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [61.4 kB]
+2027-01-01T19:32:27.9755090Z 
+2027-01-01T19:32:27.9755095Z 
+2027-01-01T19:32:28.3228170Z [2027-01-01T19:32:28.322Z] #18 3.117 Get:18 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2242 kB]
+2027-01-01T19:32:28.3228470Z 
+2027-01-01T19:32:28.3228473Z 
+2027-01-01T19:32:28.9862068Z [2027-01-01T19:32:28.985Z] #18 3.780 Get:19 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [669 B]
+2027-01-01T19:32:28.9862364Z 
+2027-01-01T19:32:28.9862367Z 
+2027-01-01T19:32:29.0909366Z [2027-01-01T19:32:29.090Z] #18 3.885 Get:20 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [78.2 kB]
+2027-01-01T19:32:29.0909663Z 
+2027-01-01T19:32:29.0909666Z 
+2027-01-01T19:32:29.1970729Z [2027-01-01T19:32:29.196Z] #18 3.991 Get:21 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [40.8 kB]
+2027-01-01T19:32:29.1971036Z 
+2027-01-01T19:32:29.1971039Z 
+2027-01-01T19:32:29.3636969Z [2027-01-01T19:32:29.363Z] #18 4.007 Fetched 35.3 MB in 3s (10.3 MB/s)
+2027-01-01T19:32:29.3637259Z #18 4.007 Reading package lists...
+2027-01-01T19:32:29.3637382Z 
+2027-01-01T19:32:29.8020162Z [2027-01-01T19:32:29.801Z] 
+2027-01-01T19:32:29.8020341Z 
+2027-01-01T19:32:29.8020345Z 
+2027-01-01T19:32:29.9720264Z [2027-01-01T19:32:29.971Z] #18 4.616 Reading package lists...
+2027-01-01T19:32:29.9720548Z 
+2027-01-01T19:32:30.3997439Z [2027-01-01T19:32:30.399Z] 
+2027-01-01T19:32:30.3997655Z 
+2027-01-01T19:32:30.3997660Z 
+2027-01-01T19:32:30.5620398Z [2027-01-01T19:32:30.561Z] #18 5.206 Building dependency tree...
+2027-01-01T19:32:30.5620729Z 
+2027-01-01T19:32:30.5733215Z [2027-01-01T19:32:30.573Z] 
+2027-01-01T19:32:30.5733520Z #18 5.368 Reading state information...
+2027-01-01T19:32:30.5734037Z 
+2027-01-01T19:32:30.6994321Z [2027-01-01T19:32:30.699Z] 
+2027-01-01T19:32:30.6994632Z #18 5.493 Suggested packages:
+2027-01-01T19:32:30.6994884Z #18 5.493   docker-model-plugin
+2027-01-01T19:32:30.6995104Z #18 5.493 Recommended packages:
+2027-01-01T19:32:30.6995375Z #18 5.493   docker-buildx-plugin docker-compose-plugin
+2027-01-01T19:32:30.6995589Z 
+2027-01-01T19:32:30.6995593Z 
+2027-01-01T19:32:30.8448350Z [2027-01-01T19:32:30.844Z] #18 5.514 The following NEW packages will be installed:
+2027-01-01T19:32:30.8448660Z #18 5.514   docker-ce-cli
+2027-01-01T19:32:30.8448869Z #18 5.639 0 upgraded, 1 newly installed, 0 to remove and 89 not upgraded.
+2027-01-01T19:32:30.8449096Z #18 5.639 Need to get 8624 kB of archives.
+2027-01-01T19:32:30.8449327Z #18 5.639 After this operation, 38.3 MB of additional disk space will be used.
+2027-01-01T19:32:30.8450347Z #18 5.639 Get:1 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-ce-cli amd64 5:29.10.2-1~ubuntu.24.04~noble [8624 kB]
+2027-01-01T19:32:30.8450630Z 
+2027-01-01T19:32:30.8450633Z 
+2027-01-01T19:32:31.6615770Z [2027-01-01T19:32:31.661Z] #18 6.456 Fetched 8624 kB in 0s (42.6 MB/s)
+2027-01-01T19:32:31.6615998Z 
+2027-01-01T19:32:31.6616002Z 
+2027-01-01T19:32:31.8402528Z [2027-01-01T19:32:31.839Z] #18 6.469 Selecting previously unselected package docker-ce-cli.
+2027-01-01T19:32:31.8403152Z #18 6.469 (Reading database ... 
+2027-01-01T19:32:31.8403384Z (Reading database ... 5%
+2027-01-01T19:32:31.8403603Z (Reading database ... 10%
+2027-01-01T19:32:31.8403817Z (Reading database ... 15%
+2027-01-01T19:32:31.8404021Z (Reading database ... 20%
+2027-01-01T19:32:31.8404158Z (Reading database ... 25%
+2027-01-01T19:32:31.8404298Z (Reading database ... 30%
+2027-01-01T19:32:31.8404433Z (Reading database ... 35%
+2027-01-01T19:32:31.8404568Z (Reading database ... 40%
+2027-01-01T19:32:31.8404744Z (Reading database ... 45%
+2027-01-01T19:32:31.8404882Z (Reading database ... 50%
+2027-01-01T19:32:31.8405029Z (Reading database ... 55%
+2027-01-01T19:32:31.8405435Z (Reading database ... 60%
+2027-01-01T19:32:31.8405572Z (Reading database ... 65%
+2027-01-01T19:32:31.8405711Z (Reading database ... 70%
+2027-01-01T19:32:31.8405846Z (Reading database ... 75%
+2027-01-01T19:32:31.8405980Z (Reading database ... 80%
+2027-01-01T19:32:31.8406114Z (Reading database ... 85%
+2027-01-01T19:32:31.8406248Z (Reading database ... 90%
+2027-01-01T19:32:31.8406383Z (Reading database ... 95%
+2027-01-01T19:32:31.8406520Z (Reading database ... 100%
+2027-01-01T19:32:31.8406718Z (Reading database ... 21686 files and directories currently installed.)
+2027-01-01T19:32:31.8407030Z #18 6.483 Preparing to unpack .../docker-ce-cli_5%3a29.10.2-1~ubuntu.24.04~noble_amd64.deb ...
+2027-01-01T19:32:31.8407326Z #18 6.484 Unpacking docker-ce-cli (5:29.10.2-1~ubuntu.24.04~noble) ...
+2027-01-01T19:32:31.8407476Z 
+2027-01-01T19:32:31.8407484Z 
+2027-01-01T19:32:32.0852432Z [2027-01-01T19:32:32.084Z] #18 6.879 Setting up docker-ce-cli (5:29.10.2-1~ubuntu.24.04~noble) ...
+2027-01-01T19:32:32.0852687Z 
+2027-01-01T19:32:32.0852728Z 
+2027-01-01T19:32:32.2968317Z [2027-01-01T19:32:32.296Z] #18 6.881 Processing triggers for man-db (2.12.0-4build2) ...
+2027-01-01T19:32:32.2968748Z #18 6.940 Reading package lists...
+2027-01-01T19:32:32.2968917Z 
+2027-01-01T19:32:32.7556417Z [2027-01-01T19:32:32.755Z] 
+2027-01-01T19:32:32.7556642Z 
+2027-01-01T19:32:32.7556647Z 
+2027-01-01T19:32:32.9186847Z [2027-01-01T19:32:32.918Z] #18 7.562 Building dependency tree...
+2027-01-01T19:32:32.9187134Z 
+2027-01-01T19:32:32.9325179Z [2027-01-01T19:32:32.932Z] 
+2027-01-01T19:32:32.9325393Z #18 7.727 Reading state information...
+2027-01-01T19:32:32.9325515Z 
+2027-01-01T19:32:33.0498829Z [2027-01-01T19:32:33.049Z] 
+2027-01-01T19:32:33.0499153Z #18 7.844 Recommended packages:
+2027-01-01T19:32:33.0499394Z #18 7.844   docker-buildx-plugin
+2027-01-01T19:32:33.0499599Z 
+2027-01-01T19:32:33.0499605Z 
+2027-01-01T19:32:33.2194421Z [2027-01-01T19:32:33.219Z] #18 7.862 The following NEW packages will be installed:
+2027-01-01T19:32:33.2194745Z #18 7.863   docker-compose-plugin
+2027-01-01T19:32:33.2194858Z 
+2027-01-01T19:32:33.2194861Z 
+2027-01-01T19:32:33.2380335Z [2027-01-01T19:32:33.237Z] #18 8.032 0 upgraded, 1 newly installed, 0 to remove and 89 not upgraded.
+2027-01-01T19:32:33.2380724Z #18 8.032 Need to get 8497 kB of archives.
+2027-01-01T19:32:33.2381121Z #18 8.032 After this operation, 33.7 MB of additional disk space will be used.
+2027-01-01T19:32:33.2381720Z #18 8.032 Get:1 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-compose-plugin amd64 5.8.1-1~ubuntu.24.04~noble [8497 kB]
+2027-01-01T19:32:33.2382050Z 
+2027-01-01T19:32:33.2382146Z 
+2027-01-01T19:32:34.0176127Z [2027-01-01T19:32:34.017Z] #18 8.812 Fetched 8497 kB in 0s (30.8 MB/s)
+2027-01-01T19:32:34.0176354Z 
+2027-01-01T19:32:34.0176357Z 
+2027-01-01T19:32:34.1903197Z [2027-01-01T19:32:34.189Z] #18 8.824 Selecting previously unselected package docker-compose-plugin.
+2027-01-01T19:32:34.1903918Z #18 8.824 (Reading database ... 
+2027-01-01T19:32:34.1904157Z (Reading database ... 5%
+2027-01-01T19:32:34.1904397Z (Reading database ... 10%
+2027-01-01T19:32:34.1904631Z (Reading database ... 15%
+2027-01-01T19:32:34.1904850Z (Reading database ... 20%
+2027-01-01T19:32:34.1905064Z (Reading database ... 25%
+2027-01-01T19:32:34.1905276Z (Reading database ... 30%
+2027-01-01T19:32:34.1905485Z (Reading database ... 35%
+2027-01-01T19:32:34.1905692Z (Reading database ... 40%
+2027-01-01T19:32:34.1905876Z (Reading database ... 45%
+2027-01-01T19:32:34.1906015Z (Reading database ... 50%
+2027-01-01T19:32:34.1906158Z (Reading database ... 55%
+2027-01-01T19:32:34.1906295Z (Reading database ... 60%
+2027-01-01T19:32:34.1906427Z (Reading database ... 65%
+2027-01-01T19:32:34.1906564Z (Reading database ... 70%
+2027-01-01T19:32:34.1906698Z (Reading database ... 75%
+2027-01-01T19:32:34.1906837Z (Reading database ... 80%
+2027-01-01T19:32:34.1906975Z (Reading database ... 85%
+2027-01-01T19:32:34.1907111Z (Reading database ... 90%
+2027-01-01T19:32:34.1907244Z (Reading database ... 95%
+2027-01-01T19:32:34.1907634Z (Reading database ... 100%
+2027-01-01T19:32:34.1907838Z (Reading database ... 21875 files and directories currently installed.)
+2027-01-01T19:32:34.1908160Z #18 8.833 Preparing to unpack .../docker-compose-plugin_5.8.1-1~ubuntu.24.04~noble_amd64.deb ...
+2027-01-01T19:32:34.1908469Z #18 8.834 Unpacking docker-compose-plugin (5.8.1-1~ubuntu.24.04~noble) ...
+2027-01-01T19:32:34.1908630Z 
+2027-01-01T19:32:34.1908633Z 
+2027-01-01T19:32:34.4194583Z [2027-01-01T19:32:34.419Z] #18 9.213 Setting up docker-compose-plugin (5.8.1-1~ubuntu.24.04~noble) ...
+2027-01-01T19:32:34.4194919Z 
+2027-01-01T19:32:34.4194923Z 
+2027-01-01T19:32:34.6386298Z [2027-01-01T19:32:34.637Z] #18 9.240 (*) Creating missing docker group...
+2027-01-01T19:32:34.6386674Z #18 9.261 docker-init doesn't exist, adding...
+2027-01-01T19:32:34.6387504Z #18 9.282 Done!
+2027-01-01T19:32:34.6387715Z 
+2027-01-01T19:32:34.6387718Z 
+2027-01-01T19:32:34.8511799Z [2027-01-01T19:32:34.850Z] #18 DONE 9.6s
+2027-01-01T19:32:34.8513532Z 
+2027-01-01T19:32:34.8513663Z 
+2027-01-01T19:32:34.9577914Z [2027-01-01T19:32:34.957Z] 
+2027-01-01T19:32:34.9579251Z #19 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=kubectl-helm-minikube_1,target=/tmp/build-features-src/kubectl-helm-minikube_1     cp -ar /tmp/build-features-src/kubectl-helm-minikube_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/kubectl-helm-minikube_1  && cd /tmp/dev-container-features/kubectl-helm-minikube_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/kubectl-helm-minikube_1
+2027-01-01T19:32:34.9580570Z #19 0.105 ===========================================================================
+2027-01-01T19:32:34.9580792Z #19 0.105 Feature       : Kubectl, Helm, and Minikube
+2027-01-01T19:32:34.9581182Z #19 0.105 Description   : Installs latest version of kubectl, Helm, and optionally minikube. Auto-detects latest versions and installs needed dependencies.
+2027-01-01T19:32:34.9581592Z #19 0.105 Id            : ghcr.io/devcontainers/features/kubectl-helm-minikube
+2027-01-01T19:32:34.9581802Z #19 0.105 Version       : 1.3.2
+2027-01-01T19:32:34.9582074Z #19 0.105 Documentation : https://github.com/devcontainers/features/tree/main/src/kubectl-helm-minikube
+2027-01-01T19:32:34.9582338Z #19 0.105 Options       :
+2027-01-01T19:32:34.9582488Z #19 0.105     VERSION="1.37"
+2027-01-01T19:32:34.9582632Z #19 0.105     HELM="4.3.3"
+2027-01-01T19:32:34.9582769Z #19 0.105     MINIKUBE="none"
+2027-01-01T19:32:34.9582932Z #19 0.105     KUBECTLFALLBACKVERSION="v1.35.1"
+2027-01-01T19:32:34.9583131Z #19 0.105 ===========================================================================
+2027-01-01T19:32:34.9583273Z 
+2027-01-01T19:32:34.9583275Z 
+2027-01-01T19:32:35.1202336Z [2027-01-01T19:32:35.119Z] #19 0.118 Downloading kubectl...
+2027-01-01T19:32:35.1202974Z 
+2027-01-01T19:32:35.1202977Z 
+2027-01-01T19:32:35.2294891Z [2027-01-01T19:32:35.229Z] #19 0.378 KUBECTL_VERSION=1.37.4
+2027-01-01T19:32:35.2295204Z 
+2027-01-01T19:32:35.2295209Z 
+2027-01-01T19:32:35.7899758Z [2027-01-01T19:32:35.789Z] #19 0.938 /usr/local/bin/kubectl: OK
+2027-01-01T19:32:35.7900227Z 
+2027-01-01T19:32:35.7900230Z 
+2027-01-01T19:32:36.3443406Z [2027-01-01T19:32:36.343Z] #19 1.493 Downloading Helm...
+2027-01-01T19:32:36.3443813Z 
+2027-01-01T19:32:36.3443961Z 
+2027-01-01T19:32:36.4967593Z [2027-01-01T19:32:36.496Z] #19 1.495 HELM_VERSION=4.3.3
+2027-01-01T19:32:36.4967870Z 
+2027-01-01T19:32:36.4967875Z 
+2027-01-01T19:32:42.3302954Z [2027-01-01T19:32:42.329Z] #19 7.478 (*) Keyserver hkp://keyserver.pgp.com is not reachable.
+2027-01-01T19:32:42.3303302Z 
+2027-01-01T19:32:42.3303306Z 
+2027-01-01T19:32:43.4152984Z [2027-01-01T19:32:43.414Z] #19 8.563 /tmp/helm/helm-v4.3.3-linux-amd64.tar.gz: OK
+2027-01-01T19:32:43.4153215Z 
+2027-01-01T19:32:43.4153258Z 
+2027-01-01T19:32:43.8215046Z [2027-01-01T19:32:43.821Z] #19 8.970 
+2027-01-01T19:32:43.8215285Z #19 8.970 Done!
+2027-01-01T19:32:43.8215375Z 
+2027-01-01T19:32:43.8215379Z 
+2027-01-01T19:32:44.5545374Z [2027-01-01T19:32:44.554Z] #19 DONE 9.7s
+2027-01-01T19:32:44.5545572Z 
+2027-01-01T19:32:44.5545575Z 
+2027-01-01T19:32:44.7070850Z [2027-01-01T19:32:44.706Z] 
+2027-01-01T19:32:44.7071319Z #20 exporting to image
+2027-01-01T19:32:44.7071715Z #20 exporting layers
+2027-01-01T19:32:44.7071964Z 
+2027-01-01T19:32:44.7072084Z 
+2027-01-01T19:32:49.0213988Z [2027-01-01T19:32:49.021Z] #20 exporting layers 4.5s done
+2027-01-01T19:32:49.0214303Z #20 preparing layers for inline cache
+2027-01-01T19:32:49.0214414Z 
+2027-01-01T19:32:49.0214418Z 
+2027-01-01T19:32:49.1872233Z [2027-01-01T19:32:49.186Z] #20 preparing layers for inline cache 0.2s done
+2027-01-01T19:32:49.1872497Z 
+2027-01-01T19:32:49.1872501Z 
+2027-01-01T19:32:49.3794538Z [2027-01-01T19:32:49.379Z] #20 exporting manifest sha256:7a16bfd05aeab399d1024a030413d502ae6b85973b9cf3e24555b6c9d8c7c55b done
+2027-01-01T19:32:49.3795138Z #20 exporting config sha256:323e93afab547e1a77aba72ad8ab2d3ab2a4e26f3e08e3799cbf3485983c8440 done
+2027-01-01T19:32:49.3795845Z #20 exporting attestation manifest sha256:3c7491854780749b1e265c727d7c07440e533f41733053fbfc6c7c831c3b7be2 0.0s done
+2027-01-01T19:32:49.3796361Z #20 exporting manifest list sha256:3d064b6e97fda0b203dd453a836cc07837421da94050bcea113dc1cd69c50220 done
+2027-01-01T19:32:49.3796852Z #20 naming to docker.io/library/vsc-product-e58c5a841686430e64c85d309999b943c6ac35c0983d6944df3e5e3f0fb8e1a5:latest done
+2027-01-01T19:32:49.3797492Z #20 unpacking to docker.io/library/vsc-product-e58c5a841686430e64c85d309999b943c6ac35c0983d6944df3e5e3f0fb8e1a5:latest
+2027-01-01T19:32:49.3797777Z 
+2027-01-01T19:32:49.3797939Z 
+2027-01-01T19:32:50.6866670Z [2027-01-01T19:32:50.686Z] #20 unpacking to docker.io/library/vsc-product-e58c5a841686430e64c85d309999b943c6ac35c0983d6944df3e5e3f0fb8e1a5:latest 1.5s done
+2027-01-01T19:32:50.6867291Z 
+2027-01-01T19:32:50.6867621Z 
+2027-01-01T19:32:50.7541259Z [2027-01-01T19:32:50.753Z] #20 DONE 6.1s
+2027-01-01T19:32:50.7542068Z 
+2027-01-01T19:32:50.7542251Z 
+2027-01-01T19:32:50.7658239Z ##[endgroup]
+2027-01-01T19:32:50.7659062Z ##[group]🏃 start container
+2027-01-01T19:32:50.7665177Z About to run devcontainer up --workspace-folder /home/runner/work/product/product --remote-env GITHUB_OUTPUT=/mnt/github/output --remote-env GITHUB_ENV=/mnt/github/env --remote-env GITHUB_PATH=/mnt/github/path --remote-env GITHUB_STEP_SUMMARY=/mnt/github/step-summary --config /home/runner/work/product/product/.devcontainer/devcontainer.json --mount type=bind,source=/home/runner/work/_temp/_runner_file_commands/set_output_1655f2ef-2e39-4a6a-ae88-f8132a5e790d,target=/mnt/github/output --mount type=bind,source=/home/runner/work/_temp/_runner_file_commands/set_env_1655f2ef-2e39-4a6a-ae88-f8132a5e790d,target=/mnt/github/env --mount type=bind,source=/home/runner/work/_temp/_runner_file_commands/add_path_1655f2ef-2e39-4a6a-ae88-f8132a5e790d,target=/mnt/github/path --mount type=bind,source=/home/runner/work/_temp/_runner_file_commands/step_summary_1655f2ef-2e39-4a6a-ae88-f8132a5e790d,target=/mnt/github/step-summary
+2027-01-01T19:32:50.8697512Z [2027-01-01T19:32:50.868Z] @devcontainers/cli 0.93.0. Node.js v24.24.0. linux 7.0.0-1024-azure x64.
+2027-01-01T19:32:50.8697923Z 
+2027-01-01T19:32:51.1899424Z [2027-01-01T19:32:51.189Z] Resolving Feature dependencies for 'ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.3'...
+2027-01-01T19:32:51.1900120Z 
+2027-01-01T19:32:51.8008957Z [2027-01-01T19:32:51.800Z] Resolving Feature dependencies for 'ghcr.io/devcontainers/features/kubectl-helm-minikube:1.3.2'...
+2027-01-01T19:32:51.8009260Z 
+2027-01-01T19:32:52.1494447Z [2027-01-01T19:32:52.148Z] Soft-dependency 'ghcr.io/devcontainers/features/common-utils' is not required.  Removing from installation order...
+2027-01-01T19:32:52.1495626Z [2027-01-01T19:32:52.149Z] Soft-dependency 'ghcr.io/devcontainers/features/common-utils' is not required.  Removing from installation order...
+2027-01-01T19:32:52.1496351Z 
+2027-01-01T19:32:52.3242573Z [2027-01-01T19:32:52.323Z] Files to omit: ''
+2027-01-01T19:32:52.3242830Z 
+2027-01-01T19:32:52.5081715Z [2027-01-01T19:32:52.507Z] Files to omit: ''
+2027-01-01T19:32:52.5081986Z 
+2027-01-01T19:32:52.5130530Z [2027-01-01T19:32:52.512Z] Start: Run: docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/devcontainercli-runner/container-features/0.93.0-1798831971188/Dockerfile-with-features -t vsc-product-e58c5a841686430e64c85d309999b943c6ac35c0983d6944df3e5e3f0fb8e1a5 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/devcontainercli-runner/container-features/0.93.0-1798831971188 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=root --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /home/runner/work/product/product/.devcontainer
+2027-01-01T19:32:52.5132689Z 
+2027-01-01T19:32:52.6092117Z [2027-01-01T19:32:52.608Z] #0 building with "default" instance using docker driver
+2027-01-01T19:32:52.6092473Z 
+2027-01-01T19:32:52.6095979Z #1 [internal] load build definition from Dockerfile-with-features
+2027-01-01T19:32:52.6096509Z 
+2027-01-01T19:32:52.6096695Z 
+2027-01-01T19:32:52.8098934Z [2027-01-01T19:32:52.809Z] #1 transferring dockerfile: 7.35kB done
+2027-01-01T19:32:52.8099559Z #1 DONE 0.0s
+2027-01-01T19:32:52.8099680Z 
+2027-01-01T19:32:52.8099862Z #2 [context dev_containers_feature_content_source] load .dockerignore
+2027-01-01T19:32:52.8100528Z #2 transferring dev_containers_feature_content_source: 2B done
+2027-01-01T19:32:52.8101018Z #2 DONE 0.0s
+2027-01-01T19:32:52.8101137Z 
+2027-01-01T19:32:52.8101767Z #3 [internal] load metadata for mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu24.04@sha256:88171bb581e19bbb45db77a16a3a5475e2f9ddce025b044c2e5a69a6a1e24fa1
+2027-01-01T19:32:52.8102364Z #3 DONE 0.0s
+2027-01-01T19:32:52.8102672Z 
+2027-01-01T19:32:52.8102802Z #4 [internal] load .dockerignore
+2027-01-01T19:32:52.8103063Z #4 transferring context: 2B done
+2027-01-01T19:32:52.8103467Z #4 DONE 0.0s
+2027-01-01T19:32:52.8103578Z 
+2027-01-01T19:32:52.8103756Z #5 [context dev_containers_feature_content_source] load from client
+2027-01-01T19:32:52.8104358Z #5 transferring dev_containers_feature_content_source: 28.93kB done
+2027-01-01T19:32:52.8104675Z #5 DONE 0.0s
+2027-01-01T19:32:52.8104973Z 
+2027-01-01T19:32:52.8104979Z 
+2027-01-01T19:32:52.8104981Z 
+2027-01-01T19:32:52.8105547Z [2027-01-01T19:32:52.809Z] #6 [dev_container_auto_added_stage_label 1/5] FROM mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu24.04@sha256:88171bb581e19bbb45db77a16a3a5475e2f9ddce025b044c2e5a69a6a1e24fa1
+2027-01-01T19:32:52.8106936Z #6 resolve mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu24.04@sha256:88171bb581e19bbb45db77a16a3a5475e2f9ddce025b044c2e5a69a6a1e24fa1 done
+2027-01-01T19:32:52.8108894Z #6 DONE 0.0s
+2027-01-01T19:32:52.8109009Z 
+2027-01-01T19:32:52.8109168Z #7 [context dev_containers_feature_content_source] load from client
+2027-01-01T19:32:52.8110801Z #7 DONE 0.0s
+2027-01-01T19:32:52.8110900Z 
+2027-01-01T19:32:52.8111188Z #8 [context dev_containers_feature_content_source] load from client
+2027-01-01T19:32:52.8111573Z #8 transferring dev_containers_feature_content_source: 45.66kB done
+2027-01-01T19:32:52.8111858Z #8 DONE 0.0s
+2027-01-01T19:32:52.8111964Z 
+2027-01-01T19:32:52.8112192Z #9 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+2027-01-01T19:32:52.8112531Z #9 CACHED
+2027-01-01T19:32:52.8112643Z 
+2027-01-01T19:32:52.8113928Z #10 [dev_container_auto_added_stage_label 4/5] RUN set -eux; arch="$(dpkg --print-architecture)";     case "$arch" in       amd64) kind_sha="aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d" ;;       arm64) kind_sha="20022bee6cfcd5086cb7234d218e3454e6090022f2a8f55d1fa7fcf42c3867a2" ;;       *) echo "unsupported arch: $arch" >&2; exit 1 ;;     esac;     curl -fsSL -o /tmp/kind "https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-${arch}";     echo "${kind_sha}  /tmp/kind" | sha256sum -c -;     install -m 0755 /tmp/kind /usr/local/bin/kind;     rm -f /tmp/kind;     kind version
+2027-01-01T19:32:52.8115423Z #10 CACHED
+2027-01-01T19:32:52.8115495Z 
+2027-01-01T19:32:52.8116551Z #11 [dev_container_auto_added_stage_label 3/5] RUN set -eux; arch="$(dpkg --print-architecture)";     case "$arch" in       amd64) ocm_sha="8c163a8d3e047eedffa915440a3d1423166dd33edca650e82d1dfe8df25a83ac" ;;       arm64) ocm_sha="70feeb1934a20502fa388fdd1a0f44e132770ad29622b8364e4c5a454423f0a7" ;;       *) echo "unsupported arch: $arch" >&2; exit 1 ;;     esac;     curl -fsSL -o /tmp/ocm "https://github.com/open-component-model/open-component-model/releases/download/v0.26.0/ocm-linux-${arch}";     echo "${ocm_sha}  /tmp/ocm" | sha256sum -c -;     install -m 0755 /tmp/ocm /usr/local/bin/ocm;     rm -f /tmp/ocm;     ocm version
+2027-01-01T19:32:52.8117750Z #11 CACHED
+2027-01-01T19:32:52.8117816Z 
+2027-01-01T19:32:52.8118726Z #12 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'root' || grep -E '^root|^[^:]*:[^:]*:root:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'vscode' || grep -E '^vscode|^[^:]*:[^:]*:vscode:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+2027-01-01T19:32:52.8119681Z #12 CACHED
+2027-01-01T19:32:52.8119747Z 
+2027-01-01T19:32:52.8119888Z #13 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+2027-01-01T19:32:52.8120274Z #13 CACHED
+2027-01-01T19:32:52.8120335Z 
+2027-01-01T19:32:52.8120805Z #14 [dev_container_auto_added_stage_label 2/5] RUN apt-get update && export DEBIAN_FRONTEND=noninteractive     && apt-get install -y --no-install-recommends make shellcheck jq curl openssl ca-certificates git python3 python3-yaml     && rm -rf /var/lib/apt/lists/*
+2027-01-01T19:32:52.8121567Z #14 CACHED
+2027-01-01T19:32:52.8121669Z 
+2027-01-01T19:32:52.8123097Z #15 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=docker-outside-of-docker_0,target=/tmp/build-features-src/docker-outside-of-docker_0     cp -ar /tmp/build-features-src/docker-outside-of-docker_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/docker-outside-of-docker_0  && cd /tmp/dev-container-features/docker-outside-of-docker_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/docker-outside-of-docker_0
+2027-01-01T19:32:52.8124716Z #15 CACHED
+2027-01-01T19:32:52.8124815Z 
+2027-01-01T19:32:52.8125243Z #16 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+2027-01-01T19:32:52.8125831Z #16 CACHED
+2027-01-01T19:32:52.8126118Z 
+2027-01-01T19:32:52.8126491Z #17 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+2027-01-01T19:32:52.8126897Z #17 CACHED
+2027-01-01T19:32:52.8126967Z 
+2027-01-01T19:32:52.8128619Z #18 [dev_container_auto_added_stage_label 5/5] RUN set -eux;     arch="$(dpkg --print-architecture)";     case "$arch" in       amd64) sha="bb8d4e122bbd22224ecbbd519e0ef65d74e2468410f4293ad56926d1db769544" ;;       arm64) sha="08465ab8689552fa14cf595e83ce643f2a8576eb8b01251d7d7e5604302a82c6" ;;       *) echo "unsupported architecture: $arch"; exit 1 ;;     esac;     curl -fsSL "https://github.com/fluxcd/flux2/releases/download/v2.10.2/flux_2.10.2_linux_${arch}.tar.gz"       -o /tmp/flux.tar.gz;     echo "${sha}  /tmp/flux.tar.gz" | sha256sum -c -;     tar -xzf /tmp/flux.tar.gz -C /usr/local/bin flux;     rm /tmp/flux.tar.gz;     flux version --client
+2027-01-01T19:32:52.8130585Z #18 CACHED
+2027-01-01T19:32:52.8130694Z 
+2027-01-01T19:32:52.8132331Z #19 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=kubectl-helm-minikube_1,target=/tmp/build-features-src/kubectl-helm-minikube_1     cp -ar /tmp/build-features-src/kubectl-helm-minikube_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/kubectl-helm-minikube_1  && cd /tmp/dev-container-features/kubectl-helm-minikube_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/kubectl-helm-minikube_1
+2027-01-01T19:32:52.8133890Z #19 CACHED
+2027-01-01T19:32:52.8133955Z 
+2027-01-01T19:32:52.8134017Z #20 exporting to image
+2027-01-01T19:32:52.8134210Z #20 exporting layers done
+2027-01-01T19:32:52.8134442Z #20 preparing layers for inline cache
+2027-01-01T19:32:52.8134608Z 
+2027-01-01T19:32:52.8134612Z 
+2027-01-01T19:32:52.8204558Z [2027-01-01T19:32:52.820Z] #20 preparing layers for inline cache 0.2s done
+2027-01-01T19:32:52.8204840Z 
+2027-01-01T19:32:52.8204878Z 
+2027-01-01T19:32:52.8981971Z [2027-01-01T19:32:52.897Z] #20 exporting manifest sha256:7a16bfd05aeab399d1024a030413d502ae6b85973b9cf3e24555b6c9d8c7c55b done
+2027-01-01T19:32:52.8982776Z #20 exporting config sha256:323e93afab547e1a77aba72ad8ab2d3ab2a4e26f3e08e3799cbf3485983c8440 done
+2027-01-01T19:32:52.8983355Z #20 exporting attestation manifest sha256:f874999a625bec960da9bff406d268af7ca4e91ada4316008061693bb249d5dd done
+2027-01-01T19:32:52.8983862Z #20 exporting manifest list sha256:e8f74d2533c577a16ea93a0024270c89a313709caf58a3ef2494089698e5238e done
+2027-01-01T19:32:52.8984352Z #20 naming to docker.io/library/vsc-product-e58c5a841686430e64c85d309999b943c6ac35c0983d6944df3e5e3f0fb8e1a5:latest done
+2027-01-01T19:32:52.8984954Z #20 unpacking to docker.io/library/vsc-product-e58c5a841686430e64c85d309999b943c6ac35c0983d6944df3e5e3f0fb8e1a5:latest done
+2027-01-01T19:32:52.8985346Z #20 DONE 0.2s
+2027-01-01T19:32:52.8985470Z 
+2027-01-01T19:32:52.8985474Z 
+2027-01-01T19:32:56.7538176Z [2027-01-01T19:32:56.753Z] Start: Run: docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/home/runner/work/product/product,target=/workspaces/product --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker-host.sock --mount type=volume,src=minikube-config,dst=/home/vscode/.minikube --mount type=bind,src=/home/runner/work/_temp/_runner_file_commands/set_output_1655f2ef-2e39-4a6a-ae88-f8132a5e790d,dst=/mnt/github/output --mount type=bind,src=/home/runner/work/_temp/_runner_file_commands/set_env_1655f2ef-2e39-4a6a-ae88-f8132a5e790d,dst=/mnt/github/env --mount type=bind,src=/home/runner/work/_temp/_runner_file_commands/add_path_1655f2ef-2e39-4a6a-ae88-f8132a5e790d,dst=/mnt/github/path --mount type=bind,src=/home/runner/work/_temp/_runner_file_commands/step_summary_1655f2ef-2e39-4a6a-ae88-f8132a5e790d,dst=/mnt/github/step-summary -l devcontainer.local_folder=/home/runner/work/product/product -l devcontainer.config_file=/home/runner/work/product/product/.devcontainer/devcontainer.json --network=host --security-opt label=disable --entrypoint /bin/sh vsc-product-e58c5a841686430e64c85d309999b943c6ac35c0983d6944df3e5e3f0fb8e1a5-uid -c echo Container started
+2027-01-01T19:32:56.7543561Z 
+2027-01-01T19:32:56.9977249Z [2027-01-01T19:32:56.997Z] Container started
+2027-01-01T19:32:56.9977505Z 
+2027-01-01T19:32:57.1763500Z ##[endgroup]
+2027-01-01T19:32:57.1769276Z About to run devcontainer exec --workspace-folder /home/runner/work/product/product --remote-env GITHUB_OUTPUT=/mnt/github/output --remote-env GITHUB_ENV=/mnt/github/env --remote-env GITHUB_PATH=/mnt/github/path --remote-env GITHUB_STEP_SUMMARY=/mnt/github/step-summary --config /home/runner/work/product/product/.devcontainer/devcontainer.json bash -c make lint test
+2027-01-01T19:32:57.5646960Z shellcheck -x scripts/*.sh test/*.sh
+2027-01-01T19:32:57.5655944Z 
+2027-01-01T19:33:14.3464382Z PASS: T1 product and application versions differ, reference is the release digest
+2027-01-01T19:33:14.3464747Z 
+2027-01-01T19:33:14.4193715Z PASS: T2 served kinds equal the published release, and the declared platform facts have the right form
+2027-01-01T19:33:14.4194167Z 
+2027-01-01T19:33:14.5938083Z PASS: T3 wrong application digest makes build fail
+2027-01-01T19:33:14.5938743Z 
+2027-01-01T19:33:15.3270767Z time=2027-01-01T19:33:15.326Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:15.3271501Z time=2027-01-01T19:33:15.326Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:33:15.3271831Z 
+2027-01-01T19:33:15.3308899Z time=2027-01-01T19:33:15.330Z level=INFO msg="signed successfully" name=default digest=772a223972f3299c5c0201db9cebe1afb2ae3e12eb39bafcbe56aabf8421566f hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:15.3309365Z 
+2027-01-01T19:33:15.9248362Z PASS: T4 wrong key refuses at step 2; a tampered Product is refused at step 5 under its own key and at step 2 under the Product key
+2027-01-01T19:33:15.9248814Z 
+2027-01-01T19:33:16.2192921Z time=2027-01-01T19:33:16.218Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:16.2193730Z time=2027-01-01T19:33:16.218Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:33:16.2194079Z 
+2027-01-01T19:33:16.2227154Z time=2027-01-01T19:33:16.222Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:16.2227863Z 
+2027-01-01T19:33:16.8775931Z PASS: T5 altered application: Product verify passes, gate fails at step 5, recursive transfer reports digest mismatch
+2027-01-01T19:33:16.8776432Z 
+2027-01-01T19:33:17.1475646Z time=2027-01-01T19:33:17.146Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:17.1476378Z time=2027-01-01T19:33:17.146Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:33:17.1476853Z 
+2027-01-01T19:33:17.1507522Z time=2027-01-01T19:33:17.150Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:17.1508235Z 
+2027-01-01T19:33:18.3201326Z PASS: T6 deleted blob: Product verify passes, gate fails at step 5 on the named blob
+2027-01-01T19:33:18.3201680Z 
+2027-01-01T19:33:18.9376687Z time=2027-01-01T19:33:18.937Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:18.9377117Z time=2027-01-01T19:33:18.937Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:33:18.9377315Z 
+2027-01-01T19:33:18.9408616Z time=2027-01-01T19:33:18.940Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:18.9409433Z 
+2027-01-01T19:33:19.2962827Z PASS: T7 external image access: signature passes, gate fails at step 4 with no download
+2027-01-01T19:33:19.2963215Z 
+2027-01-01T19:33:19.8087002Z WARNING: signing with a throwaway development key in /workspaces/product/build/test-tmp/t.GRSZof/helm/keys; this is not a release key
+2027-01-01T19:33:19.8087533Z 
+2027-01-01T19:33:19.9149731Z time=2027-01-01T19:33:19.914Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:19.9150291Z 
+2027-01-01T19:33:19.9190085Z time=2027-01-01T19:33:19.918Z level=INFO msg="signed successfully" name=default digest=6bf17642e3e6bf631084da51c390483cc26e95c38c87ebbf893eb45a8bb23378 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:19.9190588Z 
+2027-01-01T19:33:21.3629718Z PASS: T8 extra component or Helm chart fails the gate
+2027-01-01T19:33:21.3632560Z 
+2027-01-01T19:33:21.5166808Z PASS: T9 unresolvable contract dependency fails build
+2027-01-01T19:33:21.5167049Z 
+2027-01-01T19:33:21.5303689Z PASS: T10 no script, workflow, Makefile target or devcontainer file refers to an application checkout
+2027-01-01T19:33:21.5303945Z 
+2027-01-01T19:33:23.8545887Z PASS: check-package fails closed on layout, private key material and missing key
+2027-01-01T19:33:23.8546152Z 
+2027-01-01T19:33:24.0530839Z PASS: check-package rejects a Product digest that is not pinned
+2027-01-01T19:33:24.0531161Z 
+2027-01-01T19:33:24.1624059Z PASS: check-package requires PRODUCT_DIGEST for a release version
+2027-01-01T19:33:24.1624629Z 
+2027-01-01T19:33:24.6298177Z PASS: check-package takes PRODUCT_VERSION with no default and needs a digest unless it is X.Y.Z-dev
+2027-01-01T19:33:24.6298597Z 
+2027-01-01T19:33:24.8844014Z WARNING: signing with a throwaway development key in /workspaces/product/build/test-tmp/t.vmSrMU/dev/keys; this is not a release key
+2027-01-01T19:33:24.8844325Z 
+2027-01-01T19:33:25.0080416Z time=2027-01-01T19:33:25.007Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:25.0080760Z 
+2027-01-01T19:33:25.0112301Z time=2027-01-01T19:33:25.010Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:25.0112807Z 
+2027-01-01T19:33:27.1284784Z PASS: a 1.0.0-dev package passes the gate with no PRODUCT_DIGEST
+2027-01-01T19:33:27.1284999Z 
+2027-01-01T19:33:27.2195363Z PASS: sign refuses a missing SIGNING_KEY and creates no key there
+2027-01-01T19:33:27.2195610Z 
+2027-01-01T19:33:27.3994147Z PASS: sign refuses a throwaway key for a release version
+2027-01-01T19:33:27.3994353Z 
+2027-01-01T19:33:27.4277899Z PASS: sign warns when a throwaway development key is used
+2027-01-01T19:33:27.4278206Z 
+2027-01-01T19:33:27.5573645Z PASS: package refuses a PACKAGE_DIR outside BUILD_DIR
+2027-01-01T19:33:27.5573893Z 
+2027-01-01T19:33:27.7204192Z PASS: A extra file in ctf/ passes ocm verify and fails step 1
+2027-01-01T19:33:27.7204530Z 
+2027-01-01T19:33:27.9820278Z PASS: B blobs the walk never lists, with other names, fail step 1
+2027-01-01T19:33:27.9820576Z 
+2027-01-01T19:33:28.4649766Z PASS: C untagged index entry that nothing reaches fails step 4
+2027-01-01T19:33:28.4650208Z 
+2027-01-01T19:33:28.8213970Z time=2027-01-01T19:33:28.820Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:28.8214572Z time=2027-01-01T19:33:28.820Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:33:28.8214766Z 
+2027-01-01T19:33:28.8261413Z time=2027-01-01T19:33:28.825Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:28.8262086Z 
+2027-01-01T19:33:30.3237510Z PASS: H unsigned label whose value names a stray blob fails step 7 as unreferenced
+2027-01-01T19:33:30.3237816Z 
+2027-01-01T19:33:30.5799513Z PASS: J unreadable entry in ctf/ fails step 1 with its own reason
+2027-01-01T19:33:30.5799818Z 
+2027-01-01T19:33:30.9282024Z PASS: a JSON blob with two documents fails step 4
+2027-01-01T19:33:30.9282305Z 
+2027-01-01T19:33:31.1302475Z time=2027-01-01T19:33:31.129Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:31.1302904Z time=2027-01-01T19:33:31.129Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:33:31.1303097Z 
+2027-01-01T19:33:31.1334111Z time=2027-01-01T19:33:31.133Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:31.1334781Z 
+2027-01-01T19:33:31.6994711Z PASS: extra layer in an unsigned component manifest fails step 4
+2027-01-01T19:33:31.6994924Z 
+2027-01-01T19:33:32.0371240Z time=2027-01-01T19:33:32.036Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:32.0371739Z time=2027-01-01T19:33:32.036Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:33:32.0372250Z 
+2027-01-01T19:33:32.0403332Z time=2027-01-01T19:33:32.040Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:32.0404007Z 
+2027-01-01T19:33:32.5962170Z PASS: extra key in an unsigned component config fails step 4
+2027-01-01T19:33:32.5962477Z 
+2027-01-01T19:33:32.9192644Z time=2027-01-01T19:33:32.918Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:32.9193078Z time=2027-01-01T19:33:32.918Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:33:32.9193270Z 
+2027-01-01T19:33:32.9228340Z time=2027-01-01T19:33:32.922Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:32.9228894Z 
+2027-01-01T19:33:33.2794806Z PASS: LocalBlob access with globalAccess fails step 4 on its keys
+2027-01-01T19:33:33.2795102Z 
+2027-01-01T19:33:33.5391387Z time=2027-01-01T19:33:33.538Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:33.5392301Z time=2027-01-01T19:33:33.538Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:33:33.5392750Z 
+2027-01-01T19:33:33.5423393Z time=2027-01-01T19:33:33.541Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:33.5424069Z 
+2027-01-01T19:33:34.1477687Z time=2027-01-01T19:33:34.147Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:34.1478215Z time=2027-01-01T19:33:34.147Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:33:34.1478408Z 
+2027-01-01T19:33:34.1521320Z time=2027-01-01T19:33:34.151Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:34.1521995Z 
+2027-01-01T19:33:34.5044982Z PASS: application sources have only the git access keys and no repository contexts
+2027-01-01T19:33:34.5045406Z 
+2027-01-01T19:33:35.3874342Z PASS: verify-application accepts the golden release and writes its resources
+2027-01-01T19:33:35.3874713Z 
+2027-01-01T19:33:35.6314578Z PASS: verify-application refuses a key that is not the pinned key
+2027-01-01T19:33:35.6314892Z 
+2027-01-01T19:33:35.7329675Z PASS: verify-application refuses a key whose hash is not the pinned publicKeySHA256
+2027-01-01T19:33:35.7330266Z 
+2027-01-01T19:33:35.8667962Z PASS: verify-application refuses a pinned digest that the signature does not cover
+2027-01-01T19:33:35.8668436Z 
+2027-01-01T19:33:36.0846806Z PASS: verify-application refuses a signed commit that is not the pinned source.commit
+2027-01-01T19:33:36.0847063Z 
+2027-01-01T19:33:36.3067794Z PASS: verify-application refuses a resource list that differs from the pinned one
+2027-01-01T19:33:36.3068045Z 
+2027-01-01T19:33:36.9968263Z PASS: verify-application refuses a release with a missing resource blob
+2027-01-01T19:33:36.9968509Z 
+2027-01-01T19:33:37.2447659Z time=2027-01-01T19:33:37.243Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:33:37.2448097Z time=2027-01-01T19:33:37.243Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:33:37.2448284Z 
+2027-01-01T19:33:37.2480141Z time=2027-01-01T19:33:37.247Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:33:37.2480889Z 
+2027-01-01T19:33:37.5417815Z PASS: verify-application refuses a signed commit label that differs from access.commit
+2027-01-01T19:33:37.5418199Z 
+2027-01-01T19:33:37.7771533Z PASS: verify-application refuses a source repository that differs from the pin
+2027-01-01T19:33:37.7771905Z 
+2027-01-01T19:33:38.6609243Z PASS: verify-application replaces only its resources and release.json
+2027-01-01T19:33:38.6609562Z 
+2027-01-01T19:33:38.7405191Z PASS: verify-application refuses a repository folder as its output
+2027-01-01T19:33:38.7405447Z 
+2027-01-01T19:33:46.0922368Z PASS: product.sh application refuses a verified reference that is not the pinned ociReference
+2027-01-01T19:33:46.0928080Z 
+2027-01-01T19:33:46.1144772Z PASS: workflows pin actions by SHA, set top-level permissions and never use pull_request_target
+2027-01-01T19:33:46.1145129Z 
+2027-01-01T19:33:46.2221018Z PASS: T11 each wrong or unreported contract fact fails check; zero observed facts fails
+2027-01-01T19:33:46.2221314Z 
+2027-01-01T19:33:46.2428238Z PASS: T12 compare detects a changed Helm revision and passes an unchanged platform
+2027-01-01T19:33:46.2428540Z 
+2027-01-01T19:33:46.3963588Z PASS: T13 derived manifest carries the exact version, the registry, the trust and the plain-HTTP config
+2027-01-01T19:33:46.3963858Z 
+2027-01-01T19:33:46.4409451Z PASS: T14 isolated.sh: no Docker socket, no host network, no capabilities, and no application checkout mounted
+2027-01-01T19:33:46.4409731Z 
+2027-01-01T19:33:46.5816704Z PASS: T15 deploy refuses without a verified import, and import refuses without a verified target
+2027-01-01T19:33:46.5816974Z 
+2027-01-01T19:33:46.6413364Z PASS: scan passes clean evidence and refuses a private key in it
+2027-01-01T19:33:46.6413925Z 
+2027-01-01T19:33:46.6620264Z PASS: checks: node_pulled_manifest needs a containerd 200 for the digest; import lines do not count
+2027-01-01T19:33:46.6620555Z 
+2027-01-01T19:33:46.6836882Z PASS: checks: controller_verified needs a verified signature for both the application Component and the RGD
+2027-01-01T19:33:46.6837201Z 
+2027-01-01T19:33:46.7082273Z PASS: checks: pod_image takes the image from a pod pinned to the signed digest, with a matching imageID
+2027-01-01T19:33:46.7082675Z 
+2027-01-01T19:33:46.7167456Z PASS: checks: product_digest_matches refuses a different or empty signed digest
+2027-01-01T19:33:46.7170416Z 
+2027-01-01T19:33:46.8482966Z PASS: checks: trust_key_matches hashes the DER public key, not the PEM file
+2027-01-01T19:33:46.8483233Z 
+2027-01-01T19:33:46.8609564Z PASS: checks: pods_projection keeps the image fields and drops volumes and service account tokens
+2027-01-01T19:33:46.8610114Z 
+2027-01-01T19:33:46.8740521Z PASS: checks: refusal_matches needs the named step and the named reason
+2027-01-01T19:33:46.8740746Z 
+2027-01-01T19:33:46.8858993Z PASS: checks: egress_blocked accepts only a timeout (curl 28)
+2027-01-01T19:33:46.8859253Z 
+2027-01-01T19:33:46.8995786Z PASS: checks: capture_readable needs the 24-byte pcap header, and a missing file fails
+2027-01-01T19:33:46.8996387Z 
+2027-01-01T19:33:46.9087521Z PASS: checks: no_external_packets fails on any packet line in the text capture
+2027-01-01T19:33:46.9087861Z 
+2027-01-01T19:33:46.9174440Z PASS: checks: disjoint_ok needs a compared manifest and a control digest
+2027-01-01T19:33:46.9174652Z 
+2027-01-01T19:33:46.9332216Z PASS: checks: absent_resource_error is true only for an unserved kind, never for another error
+2027-01-01T19:33:46.9332582Z 
+2027-01-01T19:33:47.0363213Z PASS: checks: scan_dir refuses a missing or empty folder and each secret pattern
+2027-01-01T19:33:47.0363459Z 
+2027-01-01T19:33:47.2472463Z PASS: versions: the minimum-version checks pass at the minimum and refuse an older tool
+2027-01-01T19:33:47.2472718Z 
+2027-01-01T19:33:47.3761048Z PASS: fixture.sh tools refuses a too-old kind or OCM CLI through PATH stubs, and passes at the minimum
+2027-01-01T19:33:47.3761322Z 
+2027-01-01T19:33:47.4670854Z PASS: environment observe: an error body from the registry catalog stops, it is not read as an empty registry
+2027-01-01T19:33:47.4671301Z 
+2027-01-01T19:33:47.6482859Z PASS: environment observe: an unserved kind is absent, any other API error stops, a missing contract stops
+2027-01-01T19:33:47.6483138Z 
+2027-01-01T19:33:53.8630654Z PASS: isolation stop: a stopped, unreadable, empty-header, unreadable-as-text, packet-bearing or unremoved capture fails
+2027-01-01T19:33:53.8630960Z 
+2027-01-01T19:33:57.4370565Z PASS: isolation start and canary: the control must answer before the block; the canary must time out and show 1.1.1.1
+2027-01-01T19:33:57.4370960Z 
+2027-01-01T19:34:28.9332888Z PASS: isolation start: the capture must say it listens, and ghcr.io is resolved once before the block
+2027-01-01T19:34:28.9333288Z 
+2027-01-01T19:34:30.3068081Z PASS: isolation canary: the capture must show the destination 1.1.1.1, not a longer address that contains it
+2027-01-01T19:34:30.3068494Z 
+2027-01-01T19:34:30.3612313Z PASS: isolation stop: the canary text is kept as evidence even when the Day 1 capture never started
+2027-01-01T19:34:30.4465031Z 
+2027-01-01T19:34:30.4465570Z PASS: isolation sums: SHA256SUMS covers every evidence file and refuses an empty folder
+2027-01-01T19:34:30.4465811Z 
+2027-01-01T19:34:30.5343791Z PASS: fixture disjoint: zero compared manifests fails; a compared manifest and the control pass
+2027-01-01T19:34:30.5344109Z 
+2027-01-01T19:34:32.1120608Z PASS: accept: the pod image must come from this registry at the signed digest with that imageID; the component and the controller log must agree
+2027-01-01T19:34:32.1120946Z 
+2027-01-01T19:34:32.7786977Z PASS: import: the registry Product's signed digest must equal the release digest
+2027-01-01T19:34:32.7787213Z 
+2027-01-01T19:34:33.7007313Z PASS: isolated negative: each case is refused at its step with its reason, the target stays clean, and a stale package is not reused
+2027-01-01T19:34:33.7007793Z 
+2027-01-01T19:34:34.0386361Z PASS: isolated negative: each tampered case is checked with its own release record (its key and digest)
+2027-01-01T19:34:34.0386653Z 
+2027-01-01T19:34:34.1791118Z PASS: isolated check-run-record: the node pull by digest passes; an import write, another digest, a Docker pull or a key in the evidence fail
+2027-01-01T19:34:34.1791601Z 
+2027-01-01T19:34:44.2952520Z PASS: assemble writes the five assets, a tar of ctf/ alone, checksums that match, and the same bytes twice
+2027-01-01T19:34:44.2952901Z 
+2027-01-01T19:34:46.6977409Z PASS: release.json holds the component, version, signed digest, source commit, key hash and application reference
+2027-01-01T19:34:46.6977833Z 
+2027-01-01T19:34:47.6497454Z PASS: assemble refuses a record with another key, another digest, a changed package, a -dev version or a used output folder
+2027-01-01T19:34:47.6497911Z 
+2027-01-01T19:34:47.7938367Z PASS: assemble refuses evidence whose run/trace.json names another signed digest, or has none
+2027-01-01T19:34:49.9375864Z 
+2027-01-01T19:34:49.9376827Z PASS: release check: correct input passes; a wrong tag, a commit off main, a missing or wrong key, and an existing release each stop with their own message
+2027-01-01T19:34:49.9377828Z 
+2027-01-01T19:34:50.3915485Z PASS: release check: a rehearsal from main skips only the tag checks, and a -dev version is refused
+2027-01-01T19:34:50.3915884Z 
+2027-01-01T19:34:50.8777675Z PASS: release check: only gh's exact 'release not found' with exit 1 lets a release go on; a 404, another exit code or a missing gh stops it
+2027-01-01T19:34:50.8778159Z 
+2027-01-01T19:34:51.3729352Z PASS: release check: a tag must come from a push, and a rehearsal from a manual run of main
+2027-01-01T19:34:51.3729739Z 
+2027-01-01T19:34:52.0592421Z PASS: publish check: the remote tag, peeled through an annotated tag, must be the commit this run was built from
+2027-01-01T19:34:52.0592717Z 
+2027-01-01T19:34:52.1715498Z PASS: e2e version: an empty input is the -dev build, a release input must equal product/VERSION
+2027-01-01T19:34:52.1715904Z 
+2027-01-01T19:34:52.3870888Z time=2027-01-01T19:34:52.386Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:52.3871753Z time=2027-01-01T19:34:52.386Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:52.3871954Z 
+2027-01-01T19:34:52.3905167Z time=2027-01-01T19:34:52.390Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:52.3905839Z 
+2027-01-01T19:34:52.6966332Z PASS: stale: a Product changed after signing keeps its signature and is refused at step 2 under its own key
+2027-01-01T19:34:52.6966626Z 
+2027-01-01T19:34:52.7728441Z PASS: trust/product-release-key.pem is an RSA public key of at least 3072 bits with no private material
+2027-01-01T19:34:52.7728732Z 
+2027-01-01T19:34:53.0542074Z time=2027-01-01T19:34:53.053Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:53.0542551Z time=2027-01-01T19:34:53.053Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:53.0542737Z 
+2027-01-01T19:34:53.0575001Z time=2027-01-01T19:34:53.057Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:53.0575735Z 
+2027-01-01T19:34:53.5990842Z time=2027-01-01T19:34:53.598Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:53.5991280Z time=2027-01-01T19:34:53.598Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:53.5991469Z 
+2027-01-01T19:34:53.6026460Z time=2027-01-01T19:34:53.602Z level=INFO msg="signed successfully" name=default digest=772a223972f3299c5c0201db9cebe1afb2ae3e12eb39bafcbe56aabf8421566f hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:53.6027028Z 
+2027-01-01T19:34:54.0530119Z time=2027-01-01T19:34:54.052Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:54.0530582Z time=2027-01-01T19:34:54.052Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:54.0530774Z 
+2027-01-01T19:34:54.0614013Z time=2027-01-01T19:34:54.060Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:54.0614799Z 
+2027-01-01T19:34:54.4138671Z time=2027-01-01T19:34:54.413Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:54.4139110Z time=2027-01-01T19:34:54.413Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:54.4139575Z 
+2027-01-01T19:34:54.4179550Z time=2027-01-01T19:34:54.417Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:54.4180675Z 
+2027-01-01T19:34:54.8300831Z time=2027-01-01T19:34:54.829Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:54.8301909Z time=2027-01-01T19:34:54.829Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:54.8302397Z 
+2027-01-01T19:34:54.8338434Z time=2027-01-01T19:34:54.833Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:54.8339502Z 
+2027-01-01T19:34:55.3528508Z time=2027-01-01T19:34:55.352Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:55.3529047Z time=2027-01-01T19:34:55.352Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:55.3529309Z 
+2027-01-01T19:34:55.3564644Z time=2027-01-01T19:34:55.355Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:55.3565393Z 
+2027-01-01T19:34:55.8229175Z time=2027-01-01T19:34:55.822Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:55.8229618Z time=2027-01-01T19:34:55.822Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:55.8229814Z 
+2027-01-01T19:34:55.8269002Z time=2027-01-01T19:34:55.826Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:55.8269692Z 
+2027-01-01T19:34:56.3267565Z time=2027-01-01T19:34:56.325Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:56.3268349Z time=2027-01-01T19:34:56.325Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:56.3268697Z 
+2027-01-01T19:34:56.3303609Z time=2027-01-01T19:34:56.330Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:56.3304083Z 
+2027-01-01T19:34:56.8738773Z time=2027-01-01T19:34:56.873Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:56.8740060Z time=2027-01-01T19:34:56.873Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:56.8740437Z 
+2027-01-01T19:34:56.8772060Z time=2027-01-01T19:34:56.876Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:56.8772549Z 
+2027-01-01T19:34:57.4029725Z time=2027-01-01T19:34:57.402Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:57.4030419Z time=2027-01-01T19:34:57.402Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:57.4030617Z 
+2027-01-01T19:34:57.4062852Z time=2027-01-01T19:34:57.406Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:57.4063306Z 
+2027-01-01T19:34:57.7433047Z time=2027-01-01T19:34:57.742Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:57.7433731Z time=2027-01-01T19:34:57.742Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:57.7434042Z 
+2027-01-01T19:34:57.7471183Z time=2027-01-01T19:34:57.746Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:57.7471945Z 
+2027-01-01T19:34:58.1741354Z time=2027-01-01T19:34:58.173Z level=INFO msg="no signer configured, using default" algorithm=RSASSA-PSS encodingPolicy=Plain
+2027-01-01T19:34:58.1741797Z time=2027-01-01T19:34:58.173Z level=INFO msg="overwriting existing signature" name=default
+2027-01-01T19:34:58.1741991Z 
+2027-01-01T19:34:58.1780850Z time=2027-01-01T19:34:58.177Z level=INFO msg="signed successfully" name=default digest=e23f0f6d0a121bc64ca183583ef3ccf106fd80cf4ad4fb083313932d0d289597 hashAlgorithm=SHA-256 normalisationAlgorithm=jsonNormalisation/v4alpha3
+2027-01-01T19:34:58.1781566Z 
+2027-01-01T19:34:58.3852109Z PASS: every tampered package is signed by its own key and never verifies with the Product key
+2027-01-01T19:34:58.3852366Z 
+2027-01-01T19:34:58.5280313Z PASS: only release.yaml passes the signing key; the publish job alone writes contents, once, from a tag push
+2027-01-01T19:34:58.5280792Z 
+2027-01-01T19:34:58.5666497Z wiring ok
+2027-01-01T19:34:58.5666665Z 
+2027-01-01T19:34:58.5701296Z PASS: release workflows: the job graph, the publish checks, the key removal, the uploads and the RELEASE_* mappings are as the release needs
+2027-01-01T19:34:58.5701612Z 
+2027-01-01T19:34:58.6128117Z PASS: call sites: each deciding function is called where the decision is made
+2027-01-01T19:34:58.6128474Z 
+2027-01-01T19:34:58.6137578Z 
+2027-01-01T19:34:58.6137940Z Results: 93 passed, 0 failed, 0 skipped
+2027-01-01T19:34:58.6138171Z 
+2027-01-01T19:34:58.6414881Z Post job cleanup.
+2027-01-01T19:34:58.6906058Z Image push skipped because 'push' is set to 'never'
+2027-01-01T19:34:58.7068950Z Post job cleanup.
+2027-01-01T19:34:58.7686460Z [command]/usr/bin/git version
+2027-01-01T19:34:58.7733088Z git version 2.56.1
+2027-01-01T19:34:58.7756473Z Temporarily overriding HOME='/home/runner/work/_temp/5c261aec-eb9e-4c18-9cbe-b6240a145959' before making global git config changes
+2027-01-01T19:34:58.7757457Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-01T19:34:58.7760352Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/product/product
+2027-01-01T19:34:58.7796797Z Removing SSH command configuration
+2027-01-01T19:34:58.7802113Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T19:34:58.7837771Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T19:34:58.8123174Z Removing HTTP extra header
+2027-01-01T19:34:58.8128861Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T19:34:58.8181150Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T19:34:58.8451882Z Removing includeIf entries pointing to credentials config files
+2027-01-01T19:34:58.8456310Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T19:34:58.8480521Z includeif.gitdir:/home/runner/work/product/product/.git.path
+2027-01-01T19:34:58.8481209Z includeif.gitdir:/home/runner/work/product/product/.git/worktrees/*.path
+2027-01-01T19:34:58.8482054Z includeif.gitdir:/github/workspace/.git.path
+2027-01-01T19:34:58.8491407Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2027-01-01T19:34:58.8494409Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/product/product/.git.path
+2027-01-01T19:34:58.8511548Z /home/runner/work/_temp/git-credentials-19b3a07b-a18e-4cbd-b6d2-20601c82539d.config
+2027-01-01T19:34:58.8521975Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/product/product/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-19b3a07b\-a18e\-4cbd\-b6d2\-20601c82539d\.config
+2027-01-01T19:34:58.8556961Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/product/product/.git/worktrees/*.path
+2027-01-01T19:34:58.8579488Z /home/runner/work/_temp/git-credentials-19b3a07b-a18e-4cbd-b6d2-20601c82539d.config
+2027-01-01T19:34:58.8617518Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/product/product/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-19b3a07b\-a18e\-4cbd\-b6d2\-20601c82539d\.config
+2027-01-01T19:34:58.8647760Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2027-01-01T19:34:58.8668449Z /github/runner_temp/git-credentials-19b3a07b-a18e-4cbd-b6d2-20601c82539d.config
+2027-01-01T19:34:58.8674682Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-19b3a07b\-a18e\-4cbd\-b6d2\-20601c82539d\.config
+2027-01-01T19:34:58.8744170Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2027-01-01T19:34:58.8765158Z /github/runner_temp/git-credentials-19b3a07b-a18e-4cbd-b6d2-20601c82539d.config
+2027-01-01T19:34:58.8771071Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-19b3a07b\-a18e\-4cbd\-b6d2\-20601c82539d\.config
+2027-01-01T19:34:58.8802910Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T19:34:58.9031841Z Removing credentials config '/home/runner/work/_temp/git-credentials-19b3a07b-a18e-4cbd-b6d2-20601c82539d.config'
+2027-01-01T19:34:58.9182170Z Cleaning up orphan processes
+2027-01-01T19:34:58.9444375Z Terminate orphan process: pid (8688) (docker)
