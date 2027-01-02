@@ -68,6 +68,8 @@ It also fails when the folder does not exist or holds no file, so an empty evide
 - `product-wrongkey-evidence`: 90 days.
 - `product-package`, `product-keys`, `product-negative-packages` and `fixture-platform-bundle`: 1 day. They are rebuilt on each run.
 
+The logs of the runs that an article quotes are kept in [docs/runs](runs/README.md).
+
 ## Cleanup and failure
 
 On failure the run still does what it can: CI stops the egress block, records the registry, runs the scan, deletes the fixture target, writes the checksums and uploads the evidence. A missing file means that step did not run, and the checksum list shows what was written.
